@@ -19,5 +19,5 @@ Then open http://localhost:8000.
 
 - Music, videos and the short quoted lines belong to Yorushika and their labels. The letters are retold in new words, and sources are linked on the site.
 - The background piece is an original, made with the [Salamander Grand Piano](https://creativecommons.org/licenses/by/3.0/) samples by Alexander Holm (CC BY 3.0).
-- The lanterns are modelled after the cover painting of 幻燈 by Katō Ryū. The tab icon is not an original drawing of this site.
+- The lantern is modelled after the cover painting of 幻燈 by Katō Ryū. The tab icon is not an original drawing of this site.
 - [three.js](https://threejs.org/) is under the MIT licence, in `lib/three-LICENSE.txt`.

@@ -128,7 +128,7 @@ window.Desk = (() => {
     'summer-grass': [-.95, 0, -1.02], 'loser-dog': [-3.5, 0, -.75], 'letter-box': [-2.25, 0, .4], 'elma-diary': [3.35, 0, .85],
     cassette: [2.2, 0, 1.12], 'cherry-branch': [3.45, 0, -.85], 'magic-lantern': [2.05, 0, -.72], 'second-person': [-3.65, 0, 1.12]
   };
-  const heights = { 'summer-grass': 2.05, 'loser-dog': 1.15, 'letter-box': 1.1, 'elma-diary': .4, cassette: .62, 'cherry-branch': 1.55, 'magic-lantern': 1.98, 'second-person': .45 };
+  const heights = { 'summer-grass': 2.05, 'loser-dog': 1.15, 'letter-box': 1.1, 'elma-diary': .4, cassette: .62, 'cherry-branch': 1.55, 'magic-lantern': 1.66, 'second-person': .45 };
   const things = {};
   function objects() {
     for (const k in spots) { things[k] = G(scene, spots[k]); things[k].userData.id = k; pick[k] = things[k]; }
@@ -184,37 +184,30 @@ window.Desk = (() => {
       const fall = []; for (let i = 0; i < 7; i++) { const m = add(g, pg, petalMat, [0, 0, 0]); m.castShadow = false; m.userData.o = rnd(); fall.push(m); }
       ticks.push(t => fall.forEach((m, i) => { const q = (t * .07 + m.userData.o) % 1; m.position.set(-q * 1.8 + Math.sin(q * 9 + i) * .15 + .2, 1.35 * (1 - q) + .02, .15 + Math.sin(i * 3) * .3); m.rotation.set(t + i, t * .7 + i, 0); }));
     }
-    { // 2023: oil lanterns and dried flowers on a wire, after the cover painting of 幻燈
-      const g = things['magic-lantern'], iron = M('#3d5a63', { metalness: .3, roughness: .5, smooth: 1 }), copper = M('#8a4f30', { metalness: .3, roughness: .45, smooth: 1 }), wood = '#6b5145', wire = M('#cfc9a0', { roughness: .6 });
-      const chimney = new T.MeshStandardMaterial({ color: '#a8642a', emissive: '#f0962e', emissiveIntensity: .75, transparent: true, opacity: .62, roughness: .15, side: T.DoubleSide, depthWrite: false });
-      const shadeM = new T.MeshStandardMaterial({ color: '#e6cfa0', emissive: '#d9944a', emissiveIntensity: .3, roughness: .85, side: T.DoubleSide }), fire = new T.MeshBasicMaterial({ color: '#ffb43d' }), core = new T.MeshBasicMaterial({ color: '#fff4c8' });
-      const lathe = (q, n = 24) => new T.LatheGeometry(q.map(v => new T.Vector2(...v)), n);
-      for (const x of [-.98, .98]) { tube([[x, 0, 0], [x * 1.02, .7, .015], [x * .99, 1.3, -.01], [x, 1.98, 0]], .032, wood, g); add(g, cyl(.13, .16, .06, 14), wood, [x, .03, 0]); }
-      const line = (a, b, sag, z = 0) => { const p = [0, .25, .5, .75, 1].map(u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u), z]); tube(p, .008, wire, g, 28); return x => { const u = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u - sag * 4 * u * (1 - u); }; };
-      const top = line([-.98, 1.93], [.98, 1.93], .1); line([-.98, 1.55], [.98, 1.66], .16, -.05);
-      const swing = [], flames = [];
-      const lantern = (x, drop, shade, k) => { // hangs from the wire; y runs down from the hook
-        const h = G(g, [x, top(x), 0]), l = G(h, [0, -drop, 0]), metal = shade ? iron : copper; l.scale.setScalar(k); swing.push(h);
-        if (drop) add(h, cyl(.005, .005, drop, 5), wire, [0, -drop / 2, 0]);
-        tube([[-.12, -.3, 0], [-.125, -.12, 0], [0, 0, 0], [.125, -.12, 0], [.12, -.3, 0]], .008, metal, l, 24);
-        add(l, cyl(.05, .062, .13, 16), metal, [0, -.25, 0]); add(l, cyl(.074, .074, .03, 16), metal, [0, -.2, 0]);
-        if (shade) { const m = add(l, lathe([[.05, -.2], [.2, -.225], [.33, -.275], [.35, -.3], [.33, -.29], [.2, -.24]], 30), shadeM); m.castShadow = false; }
-        else { add(l, cyl(.095, .075, .05, 16), metal, [0, -.31, 0]); }
-        for (const s of [-1, 1]) tube([[s * .06, -.27, 0], [s * .15, -.34, 0], [s * .18, -.5, 0], [s * .165, -.64, 0], [s * .08, -.7, 0]], shade ? .009 : .02, metal, l, 24);
-        const c = add(l, lathe([[.05, -.3], [.052, -.38], [.105, -.46], [.118, -.53], [.095, -.61], [.06, -.65]]), chimney); c.castShadow = false; c.renderOrder = 3;
-        add(l, cyl(.075, .115, .04, 18), metal, [0, -.66, 0]); add(l, cyl(.125, .125, .09, 18), metal, [0, -.72, 0]); add(l, cyl(.135, .135, .018, 18), metal, [0, -.77, 0]);
-        const f = G(l, [0, -.625, 0]), a = add(f, ball(.058, 14), fire, [0, .085, 0], [0, 0, 0], [1, 1.6, 1]), b = add(f, ball(.036, 12), core, [0, .075, .03], [0, 0, 0], [1, 1.6, 1]); a.renderOrder = 4; b.renderOrder = 5; for (const m of [a, b]) m.material.transparent = true; a.castShadow = b.castShadow = false; flames.push(f);
-      };
-      lantern(-.56, .02, 1, 1); lantern(.02, .16, 1, 1.05); lantern(.5, 0, 0, 1);
-      // bunches of dried flowers, tied upside down
-      const cols = [['#8d3f78', '#cf8fb4'], ['#b9772c', '#e6bb62'], ['#a8587c', '#dba0a4'], ['#8f8db0', '#d9d2cf']].map(([a, b]) => petal(.085, .05, { curl: -.3, cup: .03, a, b }));
-      const bunch = (x, n) => { const h = G(g, [x, top(x), .03]); swing.push(h); add(h, cyl(.02, .024, .05, 8), '#d8caa0', [0, -.22, 0]); add(h, cyl(.005, .005, .2, 5), wire, [0, -.1, 0]);
-        for (let i = 0; i < n; i++) { const a = i * 2.4, r = .05 + .15 * Math.sqrt(i / n), y = -.52 - ((i * 7) % n) / n * .34, q = [Math.cos(a) * r, y, Math.sin(a) * r * .8]; tube([[0, -.18, 0], [q[0] * .3, -.34, q[2] * .3], q], .006, '#6d7d5c', h, 8);
-          const f = G(h, q); f.rotation.set(1.9 + Math.sin(a) * .5, 0, Math.cos(a) * .6); for (let p = 0; p < 11; p++) add(f, cols[i % 4], petalMat, [0, 0, p < 6 ? 0 : .012], [p < 6 ? 0 : .5, 0, p * 1.047 + (p < 6 ? 0 : .5)], p < 6 ? [1, 1, 1] : [.7, .7, .7]); add(f, ball(.026, 7), i % 2 ? '#d9a441' : '#a94f78', [0, 0, .01]); if (i % 2) add(h, ball(.05, 6), i % 4 === 1 ? '#7a9270' : '#55706a', [q[0] * .8, y + .13, q[2] * .8], [0, 0, a], [.35, 1.2, .7]); } };
-      bunch(-.88, 12); bunch(.88, 13);
-      const spark = []; for (const x of [-.72, -.27, .28, .74]) { const m = add(g, ball(.017, 6), core, [x, top(x) - .03, 0], [0, 0, 0], [1, 1.5, 1]); m.castShadow = false; spark.push(m); }
-      ticks.push(t => { swing.forEach((h, i) => h.rotation.z = Math.sin(t * .9 + i * 1.3) * .028); flames.forEach((f, i) => { f.scale.y = 1 + Math.sin(t * 7 + i * 2) * .07 + Math.sin(t * 12.7 + i) * .04; }); spark.forEach((m, i) => m.scale.setScalar(.85 + .3 * Math.sin(t * 1.6 + i * 1.9))); });
-      const glow = new T.PointLight('#ffb860', 2.2, 2.6, 1.7); glow.position.set(0, 1.2, .35); g.add(glow);
+    { // 2023: one big oil lantern, after the ones on the cover painting of 幻燈
+      const g = things['magic-lantern'], iron = M('#4a6469', { metalness: .3, roughness: .5, smooth: 1 }), dark = M('#2f464e', { metalness: .3, roughness: .5, smooth: 1 }), neck = M('#7d5a5c', { metalness: .25, roughness: .5, smooth: 1 });
+      const lathe = (q, n = 40) => new T.LatheGeometry(new T.SplineCurve(q.map(v => new T.Vector2(...v))).getPoints(q.length * 5), n);
+      const chimney = new T.MeshStandardMaterial({ color: '#a8642a', emissive: '#f0962e', emissiveIntensity: .75, transparent: true, opacity: .6, roughness: .12, side: T.DoubleSide, depthWrite: false });
+      // the base: a squat oil tank with a rim, a burner and the little wheel that raises the wick
+      add(g, cyl(.27, .28, .035, 36), dark, [0, .018, 0]); add(g, cyl(.245, .255, .17, 36), iron, [0, .12, 0]); add(g, cyl(.262, .262, .022, 36), dark, [0, .205, 0]); add(g, cyl(.15, .24, .06, 36), iron, [0, .245, 0]); add(g, cyl(.13, .15, .05, 28), dark, [0, .295, 0]);
+      add(g, cyl(.011, .011, .16, 8), dark, [.19, .3, .06], [0, 0, Math.PI / 2]); add(g, cyl(.034, .034, .016, 16), neck, [.275, .3, .06], [0, 0, Math.PI / 2]);
+      // the glass, round below and narrow above, with the flame inside
+      const c = add(g, lathe([[.115, .31], [.165, .36], [.212, .47], [.2, .58], [.135, .69], [.092, .78], [.084, .9], [.084, 1.0]]), chimney); c.castShadow = false; c.renderOrder = 3;
+      const mat = (color, opacity) => new T.MeshBasicMaterial({ color, opacity, transparent: true, depthWrite: false }), f = G(g, [0, .335, 0]);
+      for (const [r, y, z, m, o] of [[.15, .15, 0, mat('#ff9f35', .4), 4], [.088, .135, .02, mat('#ffc24f', .9), 5], [.05, .115, .06, mat('#fff6d2', 1), 6]]) { const b = add(f, ball(r, 20), m, [0, y, z], [0, 0, 0], [.92, 1.5, .92]); b.castShadow = false; b.renderOrder = o; }
+      add(g, cyl(.094, .1, .2, 28), neck, [0, 1.0, 0]);
+      // the wide pale shade, painted like the picture: warm in the middle, lilac at the edge
+      const paintShade = paint(1024, 256, (k, w, h) => { const q = k.createLinearGradient(0, 0, 0, h); [[0, '#c9a3a0'], [.12, '#d7b9b4'], [.34, '#f0d9a6'], [.75, '#f7dc9c'], [1, '#d79a62']].forEach(v => q.addColorStop(...v)); k.fillStyle = q; k.fillRect(0, 0, w, h);
+        for (let n = 0; n < 420; n++) { k.fillStyle = ['rgba(255,240,200,.16)', 'rgba(214,140,92,.12)', 'rgba(160,140,190,.12)', 'rgba(255,214,140,.16)'][n % 4]; const y = rnd() * h; k.beginPath(); k.ellipse(rnd() * w, y, 14 + rnd() * 70, 3 + rnd() * 7, 0, 0, 7); k.fill(); } });
+      const shadeM = new T.MeshStandardMaterial({ map: paintShade, emissive: '#ffffff', emissiveMap: paintShade, emissiveIntensity: .16, roughness: .9, side: T.DoubleSide });
+      const shade = add(g, lathe([[.6, .985], [.585, 1.005], [.5, 1.04], [.34, 1.09], [.19, 1.13], [.1, 1.15]], 56), shadeM); shade.castShadow = false;
+      add(g, cyl(.105, .115, .05, 28), neck, [0, 1.155, 0]); add(g, cyl(.075, .1, .04, 28), dark, [0, 1.195, 0]);
+      // thin wires: the cage from shade to base, two rings round the glass, and the handle above
+      const wire = M('#33484f', { metalness: .3, roughness: .5, smooth: 1 });
+      for (let n = 0; n < 2; n++) { const a = n * Math.PI + .1, q = [[.1, 1.1], [.2, 1.03], [.285, .8], [.315, .56], [.3, .34], [.245, .2]].map(([r, y]) => [Math.cos(a) * r, y, Math.sin(a) * r]); tube(q, .0095, wire, g, 36); }
+      tube([[-.14, 1.12, 0], [-.21, 1.3, 0], [-.17, 1.5, 0], [0, 1.6, 0], [.17, 1.5, 0], [.21, 1.3, 0], [.14, 1.12, 0]], .012, wire, g, 48); add(g, new T.TorusGeometry(.03, .008, 8, 20), wire, [0, 1.625, 0]);
+      ticks.push(t => { f.scale.set(1 + Math.sin(t * 5.3) * .03, 1 + Math.sin(t * 7) * .05 + Math.sin(t * 12.7) * .03, 1); glow.intensity = 2.6 + Math.sin(t * 7) * .18; });
+      const glow = new T.PointLight('#ffb050', 2.6, 3, 1.6); glow.position.set(0, .6, .42); g.add(glow);
       const lamp = new T.SpotLight('#ffdb9a', 13, 5, .72, .8, 1.6); lamp.position.set(1.75, 1.25, -.35); lamp.target.position.set(.2, .25, .6); scene.add(lamp, lamp.target);
     }
     { // 2026: a bundle of envelopes on manuscript paper
@@ -483,7 +476,7 @@ window.Desk = (() => {
     if (view === 'home') { t = V(0, 1.75, 0); d = V(0, .14, 1); hx = W > H ? 4.75 : 4.3; hy = 2.75; }
     else if (view === 'book') { t = V(.32, .62, .6); d = V(0, .62, 1); hx = 1.42; hy = 1.12; }
 else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15, 1); hx = 1.24; hy = 1.34; } else { t = V(-2.03, 1.05, .6); d = V(0, .42, 1); hx = .93; hy = 1.1; } }
-    else { const p = spots[view], h = heights[view]; t = V(p[0], h * .5, p[2]); d = V(p[0] > 2 ? -.25 : .15, .42, 1); hx = Math.max(.75, h * .55); hy = Math.max(.62, h * .66); if (view === 'magic-lantern') { t.y = 1.2; d = V(-.12, .16, 1); hx = 1.2; hy = .95; } }
+    else { const p = spots[view], h = heights[view]; t = V(p[0], h * .5, p[2]); d = V(p[0] > 2 ? -.25 : .15, .42, 1); hx = Math.max(.75, h * .55); hy = Math.max(.62, h * .66); if (view === 'magic-lantern') { t.y = .8; d = V(-.34, .4, 1); hx = .85; hy = 1; } }
     const th = Math.tan(cam.fov * Math.PI / 360), D = Math.max(hx / (th * (W - inset.right) / H), hy / (th * (H - inset.bottom) / H));
     return { look: t, pos: t.clone().addScaledVector(view === 'home' ? d : d.normalize(), D), sx: inset.right / 2, sy: inset.bottom / 2 };
   }
