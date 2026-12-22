@@ -141,7 +141,7 @@ window.SITE = {
     { id: 'cherry-branch', jp: '創作', en: 'Creation', kind: 'EP', date: '27 January 2021', video: 'GXf33fyxr1M',
       about: 'Cherry blossom kept in an ink bottle, for 春泥棒, the spring thief on this EP.' },
     { id: 'magic-lantern', jp: '幻燈', en: 'Magic Lantern', kind: 'Music art book', date: '5 April 2023', video: 'cEeTW4C2GA0', to: 'book',
-      about: 'A 幻燈 is an early slide projector. The album came out as a book of paintings by Katō Ryū, and until March 2026 you heard it by pointing a phone at the pages. This lantern lights the picture book.' },
+      about: 'A 幻燈 is a magic lantern, an early slide projector. The album came out as a book of paintings by Katō Ryū, and until March 2026 you heard it by pointing a phone at the pages. The oil lanterns and dried flowers here follow the painting on its cover, and they light the picture book.' },
     { id: 'second-person', jp: '二人称', en: 'Second Person', kind: 'Album', date: '4 March 2026', video: 'JgKtNEUl3-Q',
       about: 'A bundle of envelopes. The album’s companion novel is told through letters, and arrives as 32 envelopes for you to open yourself.' }
   ]
