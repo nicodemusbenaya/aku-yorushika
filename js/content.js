@@ -20,9 +20,12 @@ window.SITE = {
       retold: 'This one is closer to a diary. The flat is empty and the passport has come. He packs ink, a fountain pen, a camera, a guitar and a wooden box for his poems, and leaves for Sweden on what he calls his last journey.' },
     { id: 'april-20', date: '4/20', place: 'Lund', jp: '詩書きとコーヒー', en: 'Lyric-Writing and Coffee', spotify: '296hhXjbt43FQe30TvlZTE',
       match: 'The lyric sheet is dated four days later, while he is still in Lund.',
+      lyrics: 'https://yorushika.com/lyrics/detail/14/', line: '想い出になれ 君よ詩に成って往け', lineEn: 'Become a memory. Go on, become a poem.',
+      essence: 'He would have been content with very little: one small room, as long as she was in it. Instead there is rent, a gas supply that has been cut off, and coffee gone cold. He counts out what is left of his life in years, takes it to another town, and spends it going through old memories. He says over and over that he does not understand. The more he writes her down, the more she turns from a person into a poem, and in the end he lets her.',
       retold: 'Amy has taken a room in Lund, an old university town. Every day he goes to the cathedral while it is quiet, and sits there working on his poems.' },
     { id: 'may-6', date: '5/6', place: 'On the way to Stockholm', jp: '5/6', en: 'instrumental', spotify: '1IIbKQS90UuYyMUuVsG8zS',
       match: 'The song carries the letter’s date. Its subtitle looks back to Lund, sheltering from rain in the doorway of Allhelgona Church.',
+      essence: 'It has no words to translate. The subtitle gives the scene instead: a church doorway in Lund, someone who has stepped in out of the rain, and nothing to do but listen until it stops.',
       retold: 'A pickpocket has taken some of his money and some of his ink. It makes him think about how long an artist stays fresh. He remembers how exciting music once was, and suspects that skill and habit have used his up.' },
     { id: 'may-17', date: '5/17', place: 'Linköping', jp: '五月は花緑青の窓辺から', en: 'In May, from the Emerald-Green Window', spotify: '26GW1dAtZ9Ya1GB7bbB9aO',
       match: 'The letter explains this song, finished two days earlier.',
@@ -31,6 +34,8 @@ window.SITE = {
       retold: 'He tells Elma she should visit the open-air museum of old houses here. Then he explains his new poem. Its green is an old pigment that was poisonous, and it stands for tears, which numb you and let you look away.' },
     { id: 'may-29', date: '5/29', place: 'Gamla Stan, Stockholm', jp: '六月は雨上がりの街を書く', en: 'In June, I Write About the Town After the Rain', spotify: '7q0rpYkJLqXduCHgMXE5oA',
       match: 'He describes the days of rain it was written in. The lyric sheet is dated 31 May.',
+      lyrics: 'https://yorushika.com/lyrics/detail/16/', line: '深い雨の匂い きっと忘れるだけ損だから', lineEn: 'The deep smell of rain. To forget it would surely only be a loss.',
+      essence: 'He sits at a window and watches the rain run down. His heart, he thinks, is a rectangle: it lives only on the sheet of paper in front of him, and she is there only on its surface. He calls it all foolish, and still tries to stitch the smell of rain into words before it goes. What he truly wants is to see her face as she reads his letter. Until then he keeps writing the same wet street, and waits for her there.',
       retold: 'Heavy rain keeps him in his hotel for days. He writes about Henry Darger, who worked on one enormous story for decades and showed nobody. That, Amy thinks, is how an artist should be. He wanted to be recognised, and now believes he had it wrong.' },
     { id: 'june-26', date: '6/26', place: 'Visby, Gotland', jp: '夜紛い', en: 'False Night', spotify: '0oP2Xuft7MjxRZrSCTwyr6',
       match: 'The letter tells the memory behind the song, and uses its title. The lyric sheet is dated 1 July, five days later.',
@@ -60,9 +65,15 @@ window.SITE = {
   ],
   // Songs from the same box that no source ties to a letter of their own.
   loose: [
-    { jp: '踊ろうぜ', en: 'I’ll Dance', spotify: '1yISTmavzT0lQ1o0VZZK6M' },
-    { jp: 'パレード', en: 'Parade', video: 'ry3Tupx4BL4' },
-    { jp: 'だから僕は音楽を辞めた', en: 'That’s Why I Gave Up on Music', video: 'KTZ-y85Erus' }
+    { jp: '踊ろうぜ', en: 'I’ll Dance', spotify: '1yISTmavzT0lQ1o0VZZK6M', lyrics: 'https://yorushika.com/lyrics/detail/15/',
+      line: '今から少しだけ踊ろうぜ', lineEn: 'Let’s dance, just for a little while, starting now.',
+      essence: 'He laughs at the person he was when he chose music and showed off his guitar. Everything he wanted to say has blown away or turned to ash. He will quit, he says, once he can draw her exactly as he remembers. Until then there is nothing left to hide, so they may as well dance till morning.' },
+    { jp: 'パレード', en: 'Parade', video: 'ry3Tupx4BL4',
+      line: '一人ぼっちのパレードを', lineEn: 'A parade for one.',
+      essence: 'If the heart is anywhere, it is just below the throat, where words are made. He knows that age will take her face from him, so he copies the way she wrote and carries the memory along like a procession with nobody else in it. He asks for only a little longer.' },
+    { jp: 'だから僕は音楽を辞めた', en: 'That’s Why I Gave Up on Music', video: 'KTZ-y85Erus',
+      line: '売れることこそがどうでもよかったんだ', lineEn: 'Selling was the very thing that did not matter to me.',
+      essence: 'He says he does not care about love, truth, people or getting the words right, and each time it sounds less true. Under the anger is envy of anyone who looks happy, a fear of growing old, and a habit of tapping piano keys on the desk that he cannot break. He did believe in something once, and wrote her again and again. Losing that is why he stopped.' }
   ],
   letterSources: [
     ['月宵, story guide', 'https://note.com/tsukiyoi_/n/n64e502a2479b'],
@@ -84,7 +95,8 @@ window.SITE = {
   // Background music: an original piece for this site, on repeat. volume is out of 100.
   music: { file: 'audio/moonlit-desk.mp3', volume: 10 },
 
-  // Songs from 幻燈, in album order. sure: true means the book's publisher names the pairing.
+  // Songs from 幻燈, in album order. sure: true means the book's publisher names the pairing. The others have no confirmed source,
+  // so they carry the song itself: essence is its meaning retold in new words, line is one short quoted lyric.
   book: [
     { id: 'bremen', jp: 'ブレーメン', en: 'Bremen', video: 'oy6MDr6I6rM', sure: true, ground: '#5d7a6d',
       work: 'The Bremen Town Musicians', by: 'The Brothers Grimm',
@@ -96,8 +108,9 @@ window.SITE = {
       work: 'Howling at the Moon', by: 'Hagiwara Sakutarō',
       about: 'The song takes its name from Hagiwara’s first poetry collection, published in 1917. In its preface, a dog howls at the moon because it is frightened of its own shadow.', words: 'The moon is usually gentle in Yorushika’s songs. Here it is something to be uneasy about. The bass prowls, the voice stays low, and Hagiwara’s frightened dog is never far away. Best heard at night, with the lights off.' },
     { id: '451', jp: '451', en: '451', video: 'RmYdZZLOYA8', sure: false, ground: '#5a4650',
-      work: 'Fahrenheit 451', by: 'Ray Bradbury',
-      about: 'In Bradbury’s novel, firemen no longer put fires out. They burn books, until one of them starts to read.', words: 'The first Yorushika song with n-buna, the composer, as its main singer, and suis singing behind him. That swap suits a story about a man who has always done one job and suddenly does the opposite.' },
+      lyrics: 'https://yorushika.com/lyrics/detail/52/',
+      line: '奥の奥に燻ぶる魂に', lineEn: 'To the soul still smouldering, deep, deep inside.',
+      essence: 'He has been staring at the sun, and it has started a small fire in his chest. When the paper under his fingertip finally catches, people crowd round, shout, and look for his reasons, and he finds them far stranger than himself. So he keeps going: burn it, dance, love the joy and the sorrow alike. By the end the burning has become a way of making something. What he wants to reach is the part of a person that is still glowing under the ash.', words: 'The first Yorushika song with n-buna, the composer, as its main singer, and suis singing behind him.' },
     { id: 'matasaburo', jp: '又三郎', en: 'Matasaburō', video: 'siNFnlqtd8M', sure: true, ground: '#6f8a5c',
       work: 'Matasaburō of the Wind', by: 'Miyazawa Kenji',
       about: 'A strange new boy arrives at a tiny mountain school along with a great wind. The other children decide he must be the wind’s own child.', words: 'A wind song that asks to be played loud. Miyazawa’s boy comes with a storm and leaves with one, and nobody can prove what he was. This was the first of the band’s run of songs drawn from literature, released in June 2021.' },
@@ -108,8 +121,9 @@ window.SITE = {
       work: 'The Happy Prince', by: 'Oscar Wilde',
       about: 'A golden statue sees how poor his city is. He asks a swallow to carry away his jewels and his gold leaf, piece by piece, until neither of them has anything left.', words: 'Wilde’s prince gives himself away a piece at a time, and the song borrows that shape for losing someone. It was the theme of the 2022 film 今夜、世界からこの恋が消えても, about a girl whose memory resets every night.' },
     { id: 'algernon', jp: 'アルジャーノン', en: 'Algernon', video: '_9_rUFrgLI8', sure: false, ground: '#8a86a0',
-      work: 'Flowers for Algernon', by: 'Daniel Keyes',
-      about: 'Algernon is a laboratory mouse whose intelligence is raised by surgery. Charlie, the first person to have the same operation, watches the mouse to learn what will happen to him.', words: 'Read beside the novel, this is a song about watching someone change until they are out of reach. It is slow and patient, with no hurry to be sad. It was the theme for the 2023 drama 夕暮れに、手をつなぐ.' }
+      lyrics: 'https://yorushika.com/lyrics/detail/60/',
+      line: '長い迷路の先も恐れないままで', lineEn: 'Still not afraid of what lies at the end of the long maze.',
+      essence: 'Someone was given a heart, eyes, a name and hands by another person, and wonders why. They watch that person change, so slowly that it is like watching bread rise, running on through a long maze. There may be people too far ahead to catch and walls too high to climb, and perhaps even this person will give up one day. Both of them are gradually forgetting and falling asleep. Even so, the one ahead keeps running, lost now and then, and unafraid.', words: 'It was the theme for the 2023 drama 夕暮れに、手をつなぐ.' }
   ],
   source: 'https://www.shinchosha.co.jp/news/article/2992/',
 

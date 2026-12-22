@@ -328,7 +328,7 @@ window.Desk = (() => {
       for (let i = 0; i < 60; i++) { c.fillStyle = rnd() > .5 ? 'rgba(255,255,240,.05)' : 'rgba(10,25,45,.06)'; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 30 + rnd() * 130, 10 + rnd() * 36, rnd() * .6 - .3, 0, 7); c.fill(); }
       c.fillStyle = '#f6f3e4';
       if (!side) { let f = 46; c.font = `600 ${f}px ${mincho}`; while (c.measureText(s.jp).width > 380) c.font = `600 ${--f}px ${mincho}`; c.fillText(s.jp, 52, h - 58); }
-      else { c.textAlign = 'right'; c.font = `500 25px ${mincho}`; c.fillText(s.by, w - 52, h - 58); }
+      else { c.textAlign = 'right'; c.font = `500 25px ${mincho}`; c.fillText(s.by || 'words by n-buna', w - 52, h - 58); }
       c.restore();
     });
   }

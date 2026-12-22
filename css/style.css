@@ -99,3 +99,8 @@ body.flat.away header,body.flat header{display:none}
   #pins a::before{width:9px;height:9px;box-shadow:0 0 0 4px rgb(245 242 226/.28)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#panel li details{margin:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#panel li:has(details)>a{border-bottom:0}
+#panel li summary{font-size:15px}
+#panel li blockquote{margin-top:8px}
+#panel li .note a{display:inline;padding:0;border:0;text-decoration:underline}
