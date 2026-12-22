@@ -1,0 +1,101 @@
+:root{color-scheme:dark;--night:#0f2536;--deep:#16344a;--line:#3d6379;--moon:#f5f2e2;--soft:#bcd3da;--orchid:#e59bd0;--ink:#22333f;--paper:#f3f2e9;--w:min(430px,42vw)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--night);color:var(--moon);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#scene.over{cursor:pointer}
+a{color:inherit}
+h1,h2,h3{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;margin:0;text-wrap:balance;word-break:auto-phrase}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orchid);outline-offset:3px}
+header{position:fixed;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));max-width:min(440px,calc(100vw - 160px));pointer-events:none;transition:opacity .4s}
+h1{font-size:19px;line-height:1.3}
+h1 a{text-decoration:none;pointer-events:auto}
+h1 span{display:block;width:max-content;font-size:clamp(38px,5vw,56px);line-height:1.1}
+#music{position:fixed;z-index:2;top:calc(max(20px,env(safe-area-inset-top)) + 78px);left:max(24px,env(safe-area-inset-left));transition:top .4s}
+#music button{position:relative;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--moon);opacity:.6;filter:drop-shadow(0 0 3px var(--night));cursor:pointer;transition:opacity .2s}
+#music button:hover,#music :focus-visible{opacity:1}
+#music button::before{content:"";border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor}
+#music.on button::before{width:9px;height:11px;border:solid currentColor;border-width:0 3px}
+#music button::after{content:"";position:absolute;inset:-7px}
+body.away #music{top:max(20px,env(safe-area-inset-top))}
+#menu{position:fixed;z-index:4;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--night);color:var(--moon)}
+#menu:hover{background:var(--deep)}
+#start{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transition:opacity .4s;pointer-events:none}
+#start p{margin:0;font-size:11px;line-height:1.4;color:var(--moon);opacity:.55}
+#pins a{position:fixed;left:0;top:0;display:grid;place-items:center;width:44px;height:44px;margin:-22px;text-decoration:none}
+#pins a::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--moon);box-shadow:0 0 0 5px rgb(245 242 226/.28);transition:transform .2s}
+#pins a:hover::before,#pins a:focus-visible::before,#pins a.on::before{transform:scale(1.35);background:var(--orchid)}
+#pins span{position:absolute;bottom:40px;left:50%;translate:-50% 0;width:max-content;max-width:230px;padding:5px 12px;border-radius:8px;background:var(--night);font-size:14px;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#pins a:hover span,#pins a:focus-visible span,#pins a.on span{opacity:1}
+body.away header,body.away #pins,body.away #start{opacity:0;visibility:hidden}
+#panel{position:fixed;z-index:3;top:0;right:0;bottom:0;width:var(--w);overflow-y:auto;overscroll-behavior:contain;padding:84px 32px max(28px,env(safe-area-inset-bottom));background:var(--night);outline:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#panel.letter{background:var(--paper);color:var(--ink);--line:#b7c2c0;--soft:#4c6270;--orchid:#9b2c79}
+#panel h2{font-size:clamp(28px,3vw,38px);line-height:1.2}
+#panel h2+p{margin:4px 0 0;color:var(--soft)}
+#panel h3{font-size:20px;line-height:1.35;margin-top:26px}
+#panel p{margin:12px 0 0}
+.by{color:var(--soft);margin-top:2px!important}
+.note{font-size:14px;color:var(--soft)}
+.words{margin-top:8px;padding:0;font:400 18px/36px "Klee One","Hiragino Maru Gothic ProN",cursive;background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px);white-space:pre-line}
+.video{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:22px;padding:0 22px 0 18px;border-radius:24px;background:var(--orchid);color:#2a0f22;font-weight:700;text-decoration:none}
+.letter .video{color:#fff}
+.video::before{content:"";border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}
+.video:hover{filter:brightness(1.08)}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:0;margin-top:22px;background:#000}
+iframe.spotify{aspect-ratio:auto;height:152px;border-radius:12px;background:none}
+details{margin-top:26px}
+summary{font:600 20px/1.35 "Shippori Mincho","Yu Mincho",serif;cursor:pointer;min-height:44px;padding:8px 0}
+#panel.letter h2+p{min-height:52px}
+.hand{font:400 18px/1.8 "Klee One","Hiragino Maru Gothic ProN",cursive}
+.mark{position:absolute;top:74px;right:26px;width:92px;rotate:12deg;fill:none;stroke:var(--orchid);stroke-width:2;opacity:.8}
+.mark text{fill:var(--orchid);stroke:none;text-anchor:middle;font:600 11px "Shippori Mincho","Yu Mincho",serif}
+.mark .d{font-size:19px}
+.map{display:block;width:100%;max-width:384px;margin:18px auto 0}
+.map .land{fill:var(--deep);stroke:var(--line)}
+.map .route{fill:none;stroke:var(--orchid);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}
+.map .stop{fill:var(--orchid)}
+.map .near{fill:var(--night);stroke:var(--orchid);stroke-width:2}
+.map text{fill:var(--moon);font-size:13px}
+.map rect{fill:var(--moon)}
+.map a{cursor:pointer;outline-offset:1px}
+.map a .day{fill:var(--ink);font-weight:700}
+.map a:hover rect,.map a:focus-visible rect{fill:var(--orchid)}
+button.video{border:0;font:inherit;font-weight:700;cursor:pointer}
+.turn{display:flex;gap:10px;margin-top:30px;align-items:center;justify-content:space-between}
+.turn a,.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;text-decoration:none}
+.turn a:hover,.back:hover{border-color:currentColor}
+.turn span{color:var(--soft)}
+.back{position:absolute;top:20px;left:24px}
+#panel ul{list-style:none;margin:16px 0 0;padding:0}
+#panel li a{display:flex;align-items:baseline;justify-content:space-between;gap:14px;min-height:48px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+#panel li a:hover b{color:var(--orchid)}
+#panel li b{font:600 18px/1.4 "Shippori Mincho","Yu Mincho",serif}
+#panel li small{font-size:14px;color:var(--soft);text-align:right}
+blockquote{margin:22px 0 0;padding:0;font:400 20px/1.75 "Klee One","Hiragino Maru Gothic ProN",cursive}
+blockquote p+p{font-size:17px;line-height:1.6}
+#panel li b span{margin-left:6px}
+#wait{position:fixed;inset:0;display:grid;place-items:center;margin:0;background:var(--night);z-index:9;transition:opacity .6s}
+#wait.gone{opacity:0;pointer-events:none}
+body.flat{overflow:auto}
+body.flat #scene,body.flat #pins,body.flat #start{display:none}
+body.flat #music,body.flat.away #music{position:static;padding:20px max(24px,calc(50vw - 300px)) 0}
+body.flat #panel{position:relative}
+body.flat #panel{left:0;width:auto;padding-left:max(24px,calc(50vw - 300px));padding-right:max(24px,calc(50vw - 300px))}
+body.flat.away header,body.flat header{display:none}
+@media(max-width:759px){
+  :root{--w:100%}
+  header{left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));max-width:calc(100vw - 150px)}
+  #menu{top:max(16px,env(safe-area-inset-top));right:16px}
+  body.away header{opacity:0;visibility:hidden}
+  #panel{top:auto;height:52%;padding:76px 20px max(24px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+  .back{left:16px;top:16px}
+  .mark{top:14px;right:16px;width:84px}
+  #music{left:max(18px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 60px)}
+  body.away #music{top:max(16px,env(safe-area-inset-top))}
+
+  body.flat #panel{top:0;height:auto;border-radius:0}
+  body.away:not(.flat) #menu{top:auto;bottom:calc(52% + 12px)}
+  #pins a::before{width:9px;height:9px;box-shadow:0 0 0 4px rgb(245 242 226/.28)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
