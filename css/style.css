@@ -113,6 +113,9 @@ body.flat.away header,body.flat header{display:none}
 #stars span{position:absolute;width:max-content;font:500 13px/1.3 "Shippori Mincho","Yu Mincho",serif;pointer-events:none}
 #stars.all span{position:static;max-width:15em;font-size:clamp(14px,1.35vw,19px);text-align:center;pointer-events:auto;cursor:pointer}
 #stars.all a{width:clamp(130px,17vw,230px);height:52px;margin:-26px calc(clamp(130px,17vw,230px)/-2)}
+#stars.all small{display:block;margin-top:3px;font:400 12px/1.3 "Zen Kaku Gothic New",sans-serif;opacity:.65}
+#stars.all a{touch-action:none;user-select:none;-webkit-user-select:none}
+body.sky #scene{touch-action:none;cursor:grab}
 #stars.near span{left:33px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.82}
 #stars.near .left span{left:auto;right:33px}
 #stars.near .up span{left:50%;translate:-50% 0;bottom:33px}
@@ -126,6 +129,7 @@ body.flat.away header,body.flat header{display:none}
 #skynote{position:fixed;z-index:2;left:max(24px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:none;align-items:center;gap:14px;margin:0;font-size:14px}
 #skynote .back.in{margin:0;background:var(--night)}
 body.sky #skynote{display:flex}
+body.sky #skynote::before{content:"";position:fixed;z-index:-1;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,#10293c 70%);pointer-events:none}
 .flat #stars,.flat #skynote{display:none!important}
 body.sky header,body.sky #pins,body.sky #start{opacity:0;visibility:hidden}
 body.sky #music{top:max(20px,env(safe-area-inset-top))}

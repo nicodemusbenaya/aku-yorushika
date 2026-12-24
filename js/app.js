@@ -93,13 +93,23 @@
     drawn = id === null ? null : id || undefined; spots = [];
     if (id === null) { stars.innerHTML = ''; stars.className = ''; return; }
     stars.className = id ? 'near' : 'all';
-    stars.innerHTML = id ? rel(id).songs.map((q, i) => `<a href="#${starLink(rel(id), i)}" data-s="${i}" class="${side(id, i)}${rel(id).pages[i] ? ' full' : ''}"><span lang="ja">${esc(q[0])}</span></a>`).join('') : S.sky.releases.map(r => rel(r.id)).map(r => `<a href="#sky-${r.id}"><span${r.jp ? ' lang="ja"' : ''}>${esc(r.name)}</span></a>`).join('');
+    stars.innerHTML = id ? rel(id).songs.map((q, i) => `<a href="#${starLink(rel(id), i)}" data-s="${i}" class="${side(id, i)}${rel(id).pages[i] ? ' full' : ''}"><span lang="ja">${esc(q[0])}</span></a>`).join('') : S.sky.releases.map(r => rel(r.id)).map(r => `<a href="#sky-${r.id}"><span${r.jp ? ' lang="ja"' : ''}>${esc(r.name)}<small>${r.kind ? r.kind.slice(-4) : { singles: '2023 to 2026', radio: '2019 to 2026' }[r.id]}</small></span></a>`).join('');
     spots = [...stars.children].map((a, i) => [a, id || S.sky.releases[i].id, id ? i : -1]);
   }
   const mark1 = i => { stars.querySelectorAll('a').forEach((a, n) => a.classList.toggle('on', drawn !== undefined && n === i)); };
   const placeStars = () => { for (const [a, id, i] of spots) { const p = Desk.star(id, i); a.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; a.classList.toggle('off', p.off); } };
   const point = e => { const a = e.target.closest && e.target.closest('[data-s]'); if (drawn === undefined || drawn === null) return; const m = last.match(/^star-.+-(\d+)$/), i = a ? +a.dataset.s : m ? m[1] - 1 : -1; mark1(i); Desk.pickStar(i); };
   for (const p of [panel, stars]) { p.addEventListener('pointerover', point); p.addEventListener('focusin', point); p.addEventListener('pointerleave', point); }
+  /* Looking around the sky: drag it, scroll it, use the arrow keys, or move through the names with Tab. */
+  let drag = null, coast = 0; const inSky = () => last === 'sky' && has3d, dir = e => Desk.slide.wide ? e.clientX : e.clientY;
+  const glide = () => { if (Math.abs(coast) < .3 || drag || !inSky()) return; Desk.slide.by(coast); coast *= .94; requestAnimationFrame(glide); };
+  for (const el of [canvas, stars]) el.addEventListener('pointerdown', e => { if (inSky() && !e.button) { drag = { p: dir(e), from: dir(e), v: 0, t: e.timeStamp }; coast = 0; } });
+  addEventListener('pointermove', e => { if (!drag) return; const p = dir(e), d = p - drag.p; drag.p = p; if (Math.abs(p - drag.from) > 8) { drag.moved = true; } if (drag.moved) { Desk.slide.by(d); drag.v = drag.v * .6 + d * .4; drag.t = e.timeStamp; } });
+  const drop = e => { if (!drag) return; const g = drag; drag = null; if (g.moved) { coast = e.timeStamp - g.t < 90 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? g.v : 0; glide(); stars.dataset.moved = 1; setTimeout(() => delete stars.dataset.moved, 60); } };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  stars.addEventListener('click', e => { if (stars.dataset.moved) e.preventDefault(); }, true); stars.addEventListener('dragstart', e => e.preventDefault());
+  addEventListener('wheel', e => { if (inSky()) { coast = 0; Desk.slide.by(-(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode ? 24 : .8)); } }, { passive: true });
+  stars.addEventListener('focusin', e => { const i = [...stars.children].indexOf(e.target.closest('a')); if (inSky() && i >= 0 && e.target.matches(':focus-visible')) Desk.slide.to(i); });
   const to = h => { location.hash = h; route(); };
   // Pointing at a letter in the list or on the map lifts its envelope.
   const lift = e => { const a = e.target.closest && e.target.closest('[data-l]'); Desk.hover(a ? S.letters.findIndex(l => l.id === a.dataset.l) : -1); };
@@ -125,6 +135,7 @@
   addEventListener('resize', () => Desk.ok && Desk.setInset(inset(!panel.hidden)));
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (inSky()) { const n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n) { e.preventDefault(); coast = 0; return Desk.slide.next(n); } }
     if (e.key === 'Escape' && last !== 'desk') { const m = last.match(/^star-(.+)-\d+$/); to(/^letter-/.test(last) ? 'letters' : m ? 'sky-' + m[1] : /^sky-/.test(last) ? 'sky' : 'desk'); }
     const n = panel.querySelectorAll('.turn a'); if (!panel.hidden && n.length && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) to(n[e.key === 'ArrowRight' ? 1 : 0].hash.slice(1));
   });

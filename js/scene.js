@@ -482,26 +482,34 @@ window.Desk = (() => {
   };
 
   /* ---------- the sky: one star for every song ----------
-     The chart stands high above the sea. Its layout is worked out again for every screen shape, so all ten constellations always fit. */
-  const CH = { c: V(0, 118, -150), D: 178, at: {}, cell: 1, half: [80, 50] };
+     The chart stands high above the sea. Its layout is worked out again for every screen shape. */
+  const CH = { c: V(0, 118, -150), D: 178, at: {}, cell: 1, half: [80, 50], pan: 0, step: 1 };
   function chart() {
-    const g = CH.g = G(scene), n = V(0, 4, 8).sub(CH.c).normalize(); CH.n = n; g.position.copy(CH.c); g.lookAt(CH.c.clone().add(n)); g.visible = false;
+    const g = CH.g = G(scene), n = V(0, 4, 8).sub(CH.c).normalize(); CH.n = n; g.position.copy(CH.c); g.lookAt(CH.c.clone().add(n)); g.visible = false; CH.in = G(g);
     const dot = paint(64, 64, (c, w) => { const q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.16, 'rgba(255,255,255,.95)'); q.addColorStop(.3, 'rgba(255,255,255,.28)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, w); });
     for (const rel of S.sky.releases) {
-      const k = G(g), [P, L, X = []] = S.sky.shapes[rel.id]; const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([...L.map(([a, b]) => [P[a], P[b]]), ...X.flatMap(q => q.slice(1).map((e, i) => [q[i], e]))].flatMap(([a, b]) => [...a, 0, ...b, 0]), 3));
+      const k = G(CH.in), [P, L, X = []] = S.sky.shapes[rel.id]; const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([...L.map(([a, b]) => [P[a], P[b]]), ...X.flatMap(q => q.slice(1).map((e, i) => [q[i], e]))].flatMap(([a, b]) => [...a, 0, ...b, 0]), 3));
       const line = new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#a9cdd8', transparent: true, opacity: .4, fog: false, depthWrite: false })); k.add(line);
       const stars = P.map(([x, y], i) => { const has = rel.pages[i], m = new T.Sprite(new T.SpriteMaterial({ map: dot, color: has ? '#ffd9f0' : '#eef6f2', transparent: true, fog: false, depthWrite: false })); m.position.set(x, y, .01); m.userData = { b: has ? .3 : .2, p: i * 1.7 + x * 3 }; k.add(m); return m; });
       CH.at[rel.id] = { k, stars, line, P };
     }
-    ticks.push(t => { if (!g.visible) return; for (const id in CH.at) { const o = CH.at[id], me = CH.id === id, away = CH.id && !me; o.line.material.opacity = away ? .1 : me ? .55 : .38; o.stars.forEach((m, i) => { const on = me && CH.star === i; m.scale.setScalar(m.userData.b * (on ? 1.9 : 1) * (1 + .13 * Math.sin(t * 1.6 + m.userData.p))); m.material.opacity = away ? .25 : 1; }); } });
+    const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(126 * 3), 3)); CH.road = new T.Points(rg, new T.PointsMaterial({ color: '#a9cdd8', size: 2, sizeAttenuation: false, transparent: true, opacity: .4, fog: false, depthWrite: false })); CH.road.frustumCulled = false; CH.in.add(CH.road);
+    ticks.push(t => { if (!g.visible) return; CH.road.material.opacity = CH.id ? .12 : .4; for (const id in CH.at) { const o = CH.at[id], me = CH.id === id, away = CH.id && !me; o.line.material.opacity = away ? .1 : me ? .55 : .38; o.stars.forEach((m, i) => { const on = me && CH.star === i; m.scale.setScalar(m.userData.b * (on ? 1.9 : 1) * (1 + .13 * Math.sin(t * 1.6 + m.userData.p))); m.material.opacity = away ? .25 : 1; }); } });
   }
   const ORDER = ['summer-grass', 'loser-dog', 'letter-box', 'elma-diary', 'cassette', 'cherry-branch', 'magic-lantern', 'second-person', 'singles', 'radio'];
+  /* The sky is wider than the screen: the constellations follow each other in order of release, high and low by turns.
+     On a wide screen it runs left to right, on a tall one from top to bottom. pan says which one is in the middle. */
   function layChart() {
-    const wide = W > H * .9, cols = wide ? 5 : 2, rows = 10 / cols, th = Math.tan(cam.fov * Math.PI / 360), hy = CH.D * th, hx = hy * W / H; CH.half = [hx, hy];
-    const top = wide ? .8 : .8, bot = wide ? .84 : .86, cw = 2 * hx * .94 / cols, ch = hy * (top + bot) / rows, s = CH.cell = Math.min(cw * .36, ch * .345);
-    ORDER.forEach((id, i) => { const c = i % cols, r = Math.floor(i / cols); CH.at[id].k.position.set((c - (cols - 1) / 2) * cw, hy * top - (r + .44) * ch + (wide ? (c % 2 ? -.05 : .05) * ch : 0), 0); CH.at[id].k.scale.setScalar(s); });
-    CH.g.updateMatrixWorld(true);
+    const wide = CH.wide = W > H * .9, th = Math.tan(cam.fov * Math.PI / 360), hy = CH.D * th, hx = hy * W / H; CH.half = [hx, hy];
+    const s = CH.cell = wide ? Math.min(hy * .36, hx * .23) : Math.min(hx * .46, hy * .235); CH.step = wide ? s * 2.75 : s * 2.62;
+    ORDER.forEach((id, i) => { const u = i % 2 ? 1 : -1, w = [.9, 1.1, .8, 1][i % 4]; CH.at[id].k.position.set(wide ? i * CH.step : u * hx * .27 * w, wide ? hy * .09 - u * hy * .3 * w : -i * CH.step, 0); CH.at[id].k.scale.setScalar(s); });
+    const q = ORDER.map(id => CH.at[id].k.position), road = CH.road.geometry.attributes.position; let n = 0;
+    for (let i = 0; i < 9; i++) for (let m = 0; m < 14; m++) { const k = (m + .5) / 14, e = k * k * (3 - 2 * k), a = q[i], b = q[i + 1], z = Math.sin(m * 5.1 + i * 3) * s * .05; road.setXYZ(n++, a.x + (b.x - a.x) * (wide ? k : e) + (wide ? 0 : z), a.y + (b.y - a.y) * (wide ? e : k) + (wide ? z : 0), -.5); }
+    road.needsUpdate = true; setPan(CH.pan);
   }
+  const clampPan = v => Math.max(CH.wide ? .55 : .8, Math.min(9 - (CH.wide ? .55 : .8), v)), panTo = v => (v = clampPan(v), V(CH.wide ? -v * CH.step : 0, CH.wide ? 0 : v * CH.step, 0));
+  function setPan(v) { CH.pan = clampPan(v); CH.in.position.copy(panTo(v)); CH.g.updateMatrixWorld(true); }
+  function pan(v, ms = 700) { if (CH.fly) CH.fly.dead = true; const a = CH.pan; if (!ms || still) { CH.fly = null; return setPan(v); } CH.fly = anim(ms, t => setPan(a + (v - a) * ease(t))); }
   const starAt = (id, i) => { const o = CH.at[id], p = i < 0 ? V(0, -1.3, 0) : V(o.P[i][0], o.P[i][1], 0); return o.k.localToWorld(p); };
 
   /* ---------- worlds ---------- */
@@ -512,7 +520,7 @@ window.Desk = (() => {
   function target() {
     let t, d, hx, hy;
     if (view === 'world') { const w = made[realm], v = w.view[stop]; t = w.at(stop).add(V(...v.look)); d = V(...v.dir); hx = v.hx; hy = v.hy; }
-    else if (view === 'sky') { if (CH.id) { t = CH.at[CH.id].k.getWorldPosition(V(0, 0, 0)); hx = hy = CH.cell * 1.32; hx *= W > 760 ? 1.3 : 1.05; } else { t = CH.c.clone(); [hx, hy] = CH.half; } d = CH.n.clone(); }
+    else if (view === 'sky') { if (CH.id) { t = CH.g.localToWorld(CH.at[CH.id].k.position.clone().add(panTo(ORDER.indexOf(CH.id)))); hx = hy = CH.cell * 1.32; hx *= W > 760 ? 1.3 : 1.05; } else { t = CH.c.clone(); [hx, hy] = CH.half; } d = CH.n.clone(); }
     else if (view === 'home') { t = V(0, 1.75, 0); d = V(0, .14, 1); hx = W > H ? 4.75 : 4.3; hy = 2.75; }
     else if (view === 'book') { t = V(.32, .62, .6); d = V(0, .62, 1); hx = 1.42; hy = 1.12; }
 else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15, 1); hx = 1.24; hy = 1.34; } else { t = V(-2.03, 1.05, .6); d = V(0, .42, 1); hx = .93; hy = 1.1; } }
@@ -528,7 +536,7 @@ else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15
   function go(v, o = {}) {
     if (!ready) return; const was = view, l0 = letter, s0 = stop, w0 = realm, id0 = CH.id; if (o.inset) inset = o.inset; letter = o.letter ?? -1;
     const next = v === 'world' ? o.world : null, far = next !== w0 || (next && Math.abs((o.stop || 0) - s0) > 2);
-    const set = () => { view = v; stop = o.stop || 0; CH.id = v === 'sky' ? o.sky || '' : ''; CH.star = o.star ?? -1; if (v === 'sky') CH.g.visible = true; realm = next; if (next) enter(next); };
+    const set = () => { view = v; stop = o.stop || 0; CH.id = v === 'sky' ? o.sky || '' : ''; CH.star = o.star ?? -1; if (v === 'sky') { CH.g.visible = true; if (CH.id) pan(ORDER.indexOf(CH.id), far ? 0 : 2000); } realm = next; if (next) enter(next); };
     clearTimeout(go.w);
     if (far) { // a different scene, or a long way off: go dark, move, and come back
       const jump = () => { set(); if (fly) fly.dead = true; const b = target(); Object.assign(cur, { sx: b.sx, sy: b.sy }); cur.pos.copy(b.pos).addScaledVector(b.pos.clone().sub(b.look), .16); cur.look.copy(b.look); if (next) { wv = stop; made[next].set(wv); } need = true; ren.domElement.style.opacity = 1; move(1900); };
@@ -573,5 +581,7 @@ else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15
   }
   // Where a star (or the foot of a constellation, for i < 0) is on the screen. off: it is outside the picture or behind the panel.
   function star(id, i) { const v = starAt(id, i).project(cam), x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; return { x, y, off: v.z > 1 || x < 4 || y < 4 || x > W - inset.right - 4 || y > H - inset.bottom - 4 }; }
-  return { star, pickStar(i) { CH.star = i ?? -1; }, ink, hover(i) { if (lbox) lbox.over = i ?? -1; }, init, go, setSpread, hit, anchor, setInset(i) { inset = i; size(); }, get ok() { return ready; } };
+  // Dragging or scrolling the sky. d is in screen pixels along the way the sky runs.
+  const slide = { by(d) { if (CH.fly) CH.fly.dead = true; setPan(CH.pan - d * 2 * CH.half[1] / H / CH.step); }, to: v => pan(v), next(n) { pan(Math.round(CH.pan + n * .51 + n * .01)); }, get at() { return CH.pan; }, get wide() { return CH.wide; }, get rest() { return !CH.fly || CH.fly.dead; } };
+  return { star, slide, pickStar(i) { CH.star = i ?? -1; }, ink, hover(i) { if (lbox) lbox.over = i ?? -1; }, init, go, setSpread, hit, anchor, setInset(i) { inset = i; size(); }, get ok() { return ready; } };
 })();
