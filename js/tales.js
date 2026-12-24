@@ -1,6 +1,6 @@
 /* The text beside each song in the town, the room, the tree, the lantern, the letters and the train.
    One row per song, in album order: [what stands here, what the song says, a line of the lyric, that line in English, number of its page on yorushika.com].
-   The summaries are in new words, from the official lyric pages. Every quoted line was checked against its page on 24 December 2026. */
+   The summaries are in new words, from the official lyric pages. Songs on the radio are not on yorushika.com, so they give the full address of a lyric page instead. Every quoted line was checked against its page on 24 December 2026. */
 window.SITE.worlds = {
   'summer-grass': { world: 'town', from: 0, name: 'The summer town', en: 'Wander from afternoon into night', back: 'Leave the town', go: 'Walk into the town' },
   'loser-dog': { world: 'town', from: 7, name: 'The summer town', en: 'Wander from afternoon into night', back: 'Leave the town', go: 'Walk into the town' },
@@ -107,34 +107,34 @@ window.SITE.tales = {
     ['A lamp under water. Something is breathing in there.', 'A restless animal rises inside the singer like bubbles, and howls. The candle has gone out. What it wants is the sun, or, failing that, somebody to strike a match.', '火をつけて', 'Set me alight.', 84],
     ['Open grass, a strong wind and one runner.', 'Someone runs over the grass alone, with gusts at their back, white feathers in the air and a little rain. Dawn turns to sunset and then to morning again. The clouds are left behind. The way is always downwind.', '', '', 85]],
   radio: [
-    ['A dressing table on the platform, with the lights still on.', ''],
-    ['A beach umbrella, open under a very large sun.', ''],
-    ['A chequered flag, and a daruma with one eye painted in.', ''],
+    ['A dressing table on the platform, with the lights still on.', 'Someone puts on lipstick for the first time and finds the grown-up world looking back at them. From there everything has the glow of a film: moonlight, jewels, a date in the rain. They are still mostly watching, and have not quite stepped in.', '', '', 'https://utaten.com/lyric/ja00000645/'],
+    ['A beach umbrella, open under a very large sun.', 'Love by itself is not enough, happiness by itself is worrying, and kindness by itself means nothing much. Having broken even the small promises, the singer makes a very large one: stay close, do not let go, and I will take you anywhere.', '', '', 'https://utaten.com/lyric/jb71304127/'],
+    ['A chequered flag, and a daruma with one eye painted in.', 'Some people play the victim and blame the world, and others play the culprit and never stop apologising. The singer has had enough of both, and of being bored, and of tears that come too cheaply. Whoever is still standing on the last day can call themselves the winner. The last laugh, the singer has already claimed.', '', '', 'https://utaten.com/lyric/jb51401005/'],
     ['Red threads between two posts. Someone has been pulling them.', 'A song that many people know from the anime Tokyo Ghoul. Something inside the singer has been changed for good, and he asks not to be looked for, only to be remembered as he was.'],
-    ['A candle in ice, and only one of them is winning.', ''],
-    ['A clock with pages where its hands should be.', ''],
-    ['Two rails that go on for ever, side by side.', ''],
+    ['A candle in ice, and only one of them is winning.', 'Two people would like to seal this hour in a capsule. They can only breathe at night and in secret, and to look too closely at what they feel would dissolve it. So they ask for eternity, knowing that theirs will last just as long as it takes the two of them to melt.', '', '', 'https://utaten.com/lyric/sa19110502/'],
+    ['A clock with pages where its hands should be.', 'Fingers turn the pages of all the time that has piled up. The singer remembers a town they once dreamed of aloud, draws a bird into it, and sets the bird flying. It is a spring song, a little sore from saying goodbye, and sure that a person can begin again.', '', '', 'https://www.utatime.com/lyrics/suis-from-yorushika/toki-wo-mekuru-yubi/'],
+    ['Two rails that go on for ever, side by side.', 'Two people were close, perhaps too close, and took it for granted that the days would go on as they were. Now they run side by side like lines that never meet. The singer has kept one thing unsaid all this time, and by the end has nearly made up their mind to say it.', '', '', 'https://j-lyric.net/artist/a062615/l053b03.html'],
     ['A straw hat and an insect net, left on the bench.', 'One of the best loved songs about summer in Japan. The holidays end, the wind changes, and the singer’s heart stays behind somewhere in the middle of them.'],
-    ['A tree that keeps four seasons, with planets for fruit.', ''],
-    ['A glass heart in a case, beating.', ''],
-    ['A water wheel. What goes under comes up again.', 'The title is the Sanskrit word for the wheel of birth and death. The programme it belongs to follows ordinary people through their lives, and the song simply insists on being alive.'],
-    ['A tower of black blocks, broken off at the top.', ''],
-    ['Two chairs, one rose, and somebody’s gloves.', ''],
-    ['A trunk covered in labels, and a sign that points four ways.', ''],
-    ['A bedside lamp, a clock and a cup, all set out for the night.', ''],
-    ['A wheel of stars, turning over the platform.', ''],
-    ['A bench with the second place kept free. The title is French for “you”.', ''],
-    ['The last fireworks of the summer, seen from the platform.', 'The final fireworks of the year, and a person wondering whether someone in particular will be there. He has more or less decided not. The song is about the minute before he finds out.'],
-    ['Small lights that follow one another up into the dark.', ''],
-    ['A paper plane with a letter written on it.', ''],
-    ['Two metronomes. Wait, and they fall in step.', ''],
-    ['A lantern with a star in it.', ''],
-    ['A telescope, pointed at the brightest thing in the sky.', ''],
+    ['A tree that keeps four seasons, with planets for fruit.', 'It may have been too late from the start. Someone breathes in their sleep, spring comes round again, the blue of the sky turns red. The singer wants to take the other person by the hand and run, barefoot, to anywhere else at all. Do not go, they ask, while knowing that they will.', '', '', 'https://utaten.com/lyric/mi21070741/'],
+    ['A glass heart in a case, beating.', 'The world is all smiles and pretty lies, and the singer has learnt to keep the bruises out of sight. But if today were the last day, they would hold nothing back. They would let one person see straight through them, down to a heart that is still beating and still afraid.', '', '', 'https://j-lyric.net/artist/a0638e2/l057922.html'],
+    ['A water wheel. What goes under comes up again.', 'The title is the Sanskrit word for the wheel of birth and death. The programme it belongs to follows ordinary people through their lives, and the song simply insists on being alive.', '', '', 'https://www.uta-net.com/song/330381/'],
+    ['A tower of black blocks, broken off at the top.', 'Two people circle each other, and neither will say what they mean. One keeps switching their interest on and off, and the other pretends not to care. Enough pretending, says the chorus. Be greedy, be fierce, but be honest.', '', '', 'https://j-lyric.net/artist/a05fbb4/l05bd39.html'],
+    ['Two chairs, one rose, and somebody’s gloves.', 'The words are by suis. Someone sits up all night beside the water, with the moon lying on it like silk. There was a chapel, and a promise that was not quite true, and a name that is hard to say now. The song ends where it began, looking at the waves, with no sign of morning.', '', '', 'https://ja.chordwiki.org/wiki/%E5%85%88%E6%97%A5%E3%81%AF%E3%83%AD%E3%83%9E%E3%83%B3%E3%82%B9'],
+    ['A trunk covered in labels, and a sign that points four ways.', 'A friend is setting out alone with a rucksack full of dreams, and the singer sees them off. Dry your eyes, they say, because we are both travellers. It is not a goodbye. If the road becomes too much, call, and I will come, however far it is.', '', '', 'https://www.uta-net.com/song/334683/'],
+    ['A bedside lamp, a clock and a cup, all set out for the night.', 'Somebody has gone, and the evenings carry on without them. The singer walks to the bright convenience store, watches a dull film, takes out the rubbish, and drinks something warm before bed. These small habits used to belong to two people. To lose the habits as well would be to lose that person for good.', '', '', 'https://utaten.com/lyric/tt23061405/'],
+    ['A wheel of stars, turning over the platform.', 'Spring is rushing by, and all this freedom feels like a punishment. Then there is a train for the moon, leaving tonight, and a ticket in the singer’s pocket. They open the door they had kept shut and get on. When the song ends the town is very small below, and they are still climbing.', '', '', 'https://www.uta-net.com/song/350586/'],
+    ['A bench with the second place kept free. The title is French for “you”.', 'Someone longs for a person whom words cannot reach. Night rain begins, and quietly they ask them not to go. Even born again, even if the other’s eyes had changed colour, they would want to go on looking into them.', '', '', 'https://utaten.com/lyric/hw24052107/'],
+    ['The last fireworks of the summer, seen from the platform.', 'The final fireworks of the year, and a person wondering whether someone in particular will be there. He has more or less decided not. The song is about the minute before he finds out.', '', '', 'https://www.uta-net.com/song/356187/'],
+    ['Small lights that follow one another up into the dark.', 'A pep talk, given by the singer to their own soul. The days make no sense and nobody knows what comes next, and still it feels good to be alive. So shout, wake up, and turn the whole thing round.', '', '', 'https://utaten.com/lyric/mi24092001/'],
+    ['A paper plane with a letter written on it.', 'A sound brings back everything the other person used to talk about. The singer is more honest on paper than out loud, so they write. The other’s words become wings and carry them up into the blue. The feeling is too big for any one word, and they fill the page to its edge.', '', '', 'https://lyricsraag.com/paper-airplane-evan-call-suis-translation/'],
+    ['Two metronomes. Wait, and they fall in step.', 'Someone is trying to fly on wings that are already coming apart. The song tells them that the sky is not theirs alone, and that neither is the weight they carry. Two hearts fall into one beat, and the singer asks to be let in, pain and all, so that the other will not fade.', '', '', 'https://utaten.com/lyric/mi25040324/'],
+    ['A lantern with a star in it.', 'Another new morning, and still no word from someone who mattered. There is no way back to that place or to that summer. But the wind keeps coming, one light keeps showing the way, and the singer runs up the hill without looking round.', '', '', 'https://www.uta-net.com/song/375607/'],
+    ['A telescope, pointed at the brightest thing in the sky.', 'Two people have been aiming at the same thing all summer, and now they stand under the stars in the moment just before dawn. I will be looking up, the singer promises, so look up too. The composer has said that starlight, which takes years to arrive, is here a long prayer towards hope.', '', '', 'https://www.uta-net.com/song/375606/'],
     ['Sunflowers, with their faces to the light at the far end.', ''],
     ['Nothing on this platform at all, so that you look up.', ''],
-    ['A comet, and a ball that has picked up rather too much.', ''],
-    ['Weathervanes and ribbons, all pointing one way.', ''],
-    ['Cats. The train is running late because of them.', '']]
+    ['A comet, and a ball that has picked up rather too much.', 'Two people push on together through a long night, past a rainbow, a town and a galaxy. There are tears on the way, but the singer will not hear of an unhappy ending. However many times we are born again, they ask, remember me.', '', '', 'https://ja.chordwiki.org/wiki/%E5%BD%97%E6%98%9F%E6%97%A5%E5%92%8C'],
+    ['Weathervanes and ribbons, all pointing one way.', 'Someone who feels lost, and not at all special, is picked up by the wind. Two voices answer each other and become an anthem. There are mistakes and regrets, and the singer gathers up all of them, past and future together, as if weaving a spell. It turns out that no special power was needed.', '', '', 'https://j-lyric.net/artist/a001f4f/l06888a.html'],
+    ['Cats. The train is running late because of them.', 'The words are by suis, and they are sung to someone very like a cat, who comes and goes and always finds the sunny spot. The singer hates to see them leave, and wishes them well all the same. What they want is the ordinary days again, the same tune and the same silly dance, and to sleep side by side until the snow melts.', '', '', 'https://www.uta-net.com/song/396414/']]
 };
 { // Every song in these worlds has its own page. Songs from the letter box and the diary keep the one they have.
   const S = SITE;
