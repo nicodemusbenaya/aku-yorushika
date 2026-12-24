@@ -490,7 +490,7 @@ window.Desk = (() => {
     for (const rel of S.sky.releases) {
       const k = G(CH.in), [P, L, X = []] = S.sky.shapes[rel.id]; const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([...L.map(([a, b]) => [P[a], P[b]]), ...X.flatMap(q => q.slice(1).map((e, i) => [q[i], e]))].flatMap(([a, b]) => [...a, 0, ...b, 0]), 3));
       const line = new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#a9cdd8', transparent: true, opacity: .4, fog: false, depthWrite: false })); k.add(line);
-      const stars = P.map(([x, y], i) => { const has = rel.pages[i], m = new T.Sprite(new T.SpriteMaterial({ map: dot, color: has ? '#ffd9f0' : '#eef6f2', transparent: true, fog: false, depthWrite: false })); m.position.set(x, y, .01); m.userData = { b: has ? .3 : .2, p: i * 1.7 + x * 3 }; k.add(m); return m; });
+      const stars = P.map(([x, y], i) => { const m = new T.Sprite(new T.SpriteMaterial({ map: dot, color: '#b9a5c4', transparent: true, fog: false, depthWrite: false })); m.position.set(x, y, .01); m.userData = { b: .23, p: i * 1.7 + x * 3 }; k.add(m); return m; });
       CH.at[rel.id] = { k, stars, line, P };
     }
     const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(126 * 3), 3)); CH.road = new T.Points(rg, new T.PointsMaterial({ color: '#a9cdd8', size: 2, sizeAttenuation: false, transparent: true, opacity: .4, fog: false, depthWrite: false })); CH.road.frustumCulled = false; CH.in.add(CH.road);
@@ -507,7 +507,7 @@ window.Desk = (() => {
     for (let i = 0; i < 9; i++) for (let m = 0; m < 14; m++) { const k = (m + .5) / 14, e = k * k * (3 - 2 * k), a = q[i], b = q[i + 1], z = Math.sin(m * 5.1 + i * 3) * s * .05; road.setXYZ(n++, a.x + (b.x - a.x) * (wide ? k : e) + (wide ? 0 : z), a.y + (b.y - a.y) * (wide ? e : k) + (wide ? z : 0), -.5); }
     road.needsUpdate = true; setPan(CH.pan);
   }
-  const clampPan = v => Math.max(CH.wide ? .55 : .8, Math.min(9 - (CH.wide ? .55 : .8), v)), panTo = v => (v = clampPan(v), V(CH.wide ? -v * CH.step : 0, CH.wide ? 0 : v * CH.step, 0));
+  const clampPan = v => Math.max(CH.wide ? .55 : .8, Math.min(9 - (CH.wide ? .55 : .8 - inset.bottom * 2 * CH.half[1] / H / CH.step), v)), panTo = v => (v = clampPan(v), V(CH.wide ? -v * CH.step : 0, CH.wide ? 0 : v * CH.step, 0));
   function setPan(v) { CH.pan = clampPan(v); CH.in.position.copy(panTo(v)); CH.g.updateMatrixWorld(true); }
   function pan(v, ms = 700) { if (CH.fly) CH.fly.dead = true; const a = CH.pan; if (!ms || still) { CH.fly = null; return setPan(v); } CH.fly = anim(ms, t => setPan(a + (v - a) * ease(t))); }
   const starAt = (id, i) => { const o = CH.at[id], p = i < 0 ? V(0, -1.3, 0) : V(o.P[i][0], o.P[i][1], 0); return o.k.localToWorld(p); };
@@ -525,8 +525,8 @@ window.Desk = (() => {
     else if (view === 'book') { t = V(.32, .62, .6); d = V(0, .62, 1); hx = 1.42; hy = 1.12; }
 else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15, 1); hx = 1.24; hy = 1.34; } else { t = V(-2.03, 1.05, .6); d = V(0, .42, 1); hx = .93; hy = 1.1; } }
     else { const p = spots[view], h = heights[view]; t = V(p[0], h * .5, p[2]); d = V(p[0] > 2 ? -.25 : .15, .42, 1); hx = Math.max(.75, h * .55); hy = Math.max(.62, h * .66); if (view === 'magic-lantern') { t.y = .84; d = V(-.32, .27, 1); hx = .7; hy = 1; } }
-    const th = Math.tan(cam.fov * Math.PI / 360), D = Math.max(hx / (th * (W - inset.right) / H), hy / (th * (H - inset.bottom) / H));
-    return { look: t, pos: t.clone().addScaledVector(view === 'home' ? d : d.normalize(), D), sx: inset.right / 2, sy: inset.bottom / 2 };
+    const th = Math.tan(cam.fov * Math.PI / 360), low = view === 'sky' && !CH.id ? 0 : inset.bottom, D = Math.max(hx / (th * (W - inset.right) / H), hy / (th * (H - low) / H)); // the whole sky fills the screen, and the player lies over its lower edge
+    return { look: t, pos: t.clone().addScaledVector(view === 'home' ? d : d.normalize(), D), sx: inset.right / 2, sy: low / 2 };
   }
   let fly = null;
   function move(ms = 1500) {
@@ -583,5 +583,5 @@ else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15
   function star(id, i) { const v = starAt(id, i).project(cam), x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; return { x, y, off: v.z > 1 || x < 4 || y < 4 || x > W - inset.right - 4 || y > H - inset.bottom - 4 }; }
   // Dragging or scrolling the sky. d is in screen pixels along the way the sky runs.
   const slide = { by(d) { if (CH.fly) CH.fly.dead = true; setPan(CH.pan - d * 2 * CH.half[1] / H / CH.step); }, to: v => pan(v), next(n) { pan(Math.round(CH.pan + n * .51 + n * .01)); }, get at() { return CH.pan; }, get wide() { return CH.wide; }, get rest() { return !CH.fly || CH.fly.dead; } };
-  return { star, slide, pickStar(i) { CH.star = i ?? -1; }, ink, hover(i) { if (lbox) lbox.over = i ?? -1; }, init, go, setSpread, hit, anchor, setInset(i) { inset = i; size(); }, get ok() { return ready; } };
+  return { star, slide, pickStar(i) { CH.star = i ?? -1; }, seen(id, i) { const m = CH.at[id]?.stars[i]; if (m) { m.userData.b = .36; m.material.color.set('#ffe3f4'); } }, ink, hover(i) { if (lbox) lbox.over = i ?? -1; }, init, go, setSpread, hit, anchor, setInset(i) { inset = i; size(); }, frame(i) { inset = i; move(500); }, get ok() { return ready; } };
 })();

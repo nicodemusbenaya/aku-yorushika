@@ -59,9 +59,24 @@
   // The sky. A release is one constellation, and a song is one star in it.
   const rel = id => { const r = S.sky.releases.find(q => q.id === id), t = S.things.find(q => q.id === id), n = S.sky.names[id]; return r && { ...r, jp: n ? '' : t.jp, name: n ? n[0] : t.jp, en: n ? n[1] : t.en, kind: n ? '' : t.kind + ', ' + t.date }; };
   const starLink = (r, i) => r.pages[i] || `star-${r.id}-${i + 1}`;
-  const starRows = r => `<ul class="songs">${r.songs.map((q, i) => `<li><a href="#${starLink(r, i)}" data-s="${i}"${r.pages[i] ? ' class="full"' : ''}><b lang="ja">${esc(q[0])}</b><small>${q[1] === q[0] ? '' : esc(q[1])}</small></a></li>`).join('')}</ul>`;
+  const starRows = r => `<ul class="songs">${r.songs.map((q, i) => `<li><a href="#${starLink(r, i)}" data-s="${i}" class="${seen.has(starLink(r, i)) ? 'seen' : ''}"><b lang="ja">${esc(q[0])}</b><small>${q[1] === q[0] ? '' : esc(q[1])}</small></a></li>`).join('')}</ul>`;
   const lane = w => S.sky.releases.filter(r => S.worlds[r.id]?.world === w).flatMap(r => r.songs.map((q, i) => [`star-${r.id}-${i + 1}`, q])); // every song in one world, in order
   const places = () => { const seen = {}; for (const [id, w] of Object.entries(S.worlds)) seen[w.world] ??= `<li><a href="#star-${id}-1"><b>${esc(w.name)}</b><small>${esc(w.en)}</small></a></li>`; return Object.values(seen).join(''); };
+  /* The songs somebody has visited, kept in their own browser. Those stars shine brighter. */
+  let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem('seen') || '[]')); } catch (e) { }
+  const songs = S.sky.releases.flatMap(q => { const r = rel(q.id); return r.songs.map((g, i) => ({ h: starLink(r, i), id: r.id, i, jp: g[0], en: g[1], on: r.name, also: S.tales[r.id]?.[i][4] })); });
+  seen = new Set([...seen].filter(h => songs.some(q => q.h === h)));
+  const visit = h => { for (const q of songs) if ((q.h === h || q.also === h) && !seen.has(q.h)) { seen.add(q.h); Desk.seen(q.id, q.i); try { localStorage.setItem('seen', JSON.stringify([...seen])); } catch (e) { } } };
+  /* Search. Kana, long vowels, accents and punctuation are evened out, so "bakudanma", "ばくだんま" and "爆弾魔" all work. */
+  const plain = t => t.normalize('NFKC').toLowerCase().replace(/∀/g, 'a').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)).replace(/[^\p{L}\p{N} ]/gu, '').replace(/ou|oo/g, 'o').replace(/uu/g, 'u').replace(/\bwo\b/g, 'o');
+  const tight = t => plain(t).replace(/ /g, '');
+  for (const q of songs) q.keys = [q.jp, q.en, ...S.sky.romaji[q.id][q.i].split(' / ')].map(tight).filter(Boolean);
+  // Kana is also read as romaji, because most titles are written with kanji.
+  const ROMA = 'あa いi うu えe おo かka きki くku けke こko がga ぎgi ぐgu げge ごgo さsa しshi すsu せse そso ざza じji ずzu ぜze ぞzo たta ちchi つtsu てte とto だda ぢji づzu でde どdo なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo んn ゔvu'.split(' ').reduce((o, q) => (o[q[0]] = q.slice(1), o), {});
+  const roma = t => t.replace(/(.)([ゃゅょ])/g, (m, a, b) => { const c = ROMA[a]; return c && c.endsWith('i') ? c.slice(0, -1) + (/^(sh|ch|j)/.test(c) ? '' : 'y') + { ゃ: 'a', ゅ: 'u', ょ: 'o' }[b] : m; }).replace(/[ぁ-ゔ]/g, c => ROMA[c] || c).replace(/っ([a-z])/g, '$1$1').replace(/っ/g, '');
+  const search = t => { const a = tight(t); if (!a) return []; const as = /^[ぁ-ゔー]{2,}$/.test(a) ? [a, tight(roma(a))] : [a], rank = q => Math.min(...as.map(a => near(q, a))); return songs.map(q => [rank(q), q]).filter(q => q[0] < 9).sort((x, y) => x[0] - y[0]).map(q => q[1]); };
+  const near = (q, a) => Math.min(...q.keys.map(k => k === a ? 0 : k.startsWith(a) ? 1 : k.includes(a) ? 2 : 9));
+  const wander = () => { const now = left.last, pool = songs.filter(q => q.h !== now), fresh = pool.filter(q => !seen.has(q.h)), list = fresh.length ? fresh : pool; to(list[Math.floor(Math.random() * list.length)].h); };
   const count = S.sky.releases.reduce((n, r) => n + r.songs.length, 0);
   const elmaRows = () => S.elma.map(o => row('elma-' + o.id, o, o.date + (o.date === 'No date' ? '' : ', ' + o.place))).join('');
 
@@ -75,19 +90,31 @@
     letter: (l, i) => `${up('letters', 'Back to the box')}${mark(l)}<h2>${l.date}</h2><p>${esc(l.place)}</p>${l.quote ? `<blockquote><p lang="ja">${esc(l.quote)}</p><p>${esc(l.quoteEn)}</p></blockquote><p class="note">From Amy’s letter, words by n-buna. English translation made for this site.</p>` : ''}<details${innerWidth < 760 || !has3d ? ' open' : ''}><summary>The letter, retold</summary><p class="hand" style="color:${Desk.ink(i)}">${esc(l.retold)}</p></details><h3>Its song: ${ja(l.jp)}</h3><p class="by">${esc(l.en === 'instrumental' ? 'Instrumental' : l.en)}</p><p>${esc(l.match)}</p>${l.essence ? `<h3>What the song says</h3>${essence(l)}` : ''}${video(l, 'Play the song on YouTube')}${also('letters', 'See all the letters')}${turn(S.letters, i, 'letter-')}`,
     book: (b, i) => `${leave()}<h2 lang="ja">${esc(b.jp)}</h2><p>${b.en === b.jp ? 'From ' + ja('幻燈') : esc(b.en) + ', from ' + ja('幻燈')}</p>${b.sure ? `<h3>${esc(b.work)}</h3><p class="by">${esc(b.by)}</p><p>${esc(b.about)}</p><p class="note"><a href="${S.source}" target="_blank" rel="noopener">Shinchosha</a>, which published the Yorushika edition of the book, names it as this song’s motif.</p>` : `<h3>What the song says</h3>${essence(b)}`}${video(b, b.videoLabel || 'Play the official video')}${words(b)}${turn(S.book, i, 'book-')}`,
     thing: (o, i) => `${leave()}<h2 lang="ja">${esc(o.jp)}</h2><p>${esc(o.en)}</p>${o.kind ? `<p>${esc(o.kind)}, ${esc(o.date)}</p>` : ''}<p>${esc(o.about)}</p><p class="go">${{ box: '<a class="back in" href="#letters">Open the letter box</a>', book: '<a class="back in" href="#book">Open the picture book</a>', elma: '<a class="back in" href="#elma">Open the diary</a>' }[o.to] || ''}${S.worlds[o.id] ? `<a class="back in" href="#${enter(o.id)}">${S.worlds[o.id].go}</a>` : ''}<a class="back in" href="#sky-${o.id}">See its songs in the sky</a></p>${o.loose ? starRows(rel(o.id)) : ''}${video(o, 'Play the official trailer')}${turn(S.things, i, 'shelf-')}`,
-    contents: () => `<h2>Contents</h2><ul><li><a href="#sky"><b>The sky</b><small>${count} songs</small></a></li></ul><h3>Places to go</h3><ul>${places()}</ul><h3>Letter box</h3><ul>${lrows()}</ul><h3>Picture book</h3><ul>${S.book.map(b => row('book-' + b.id, b, b.work || 'In its own words')).join('')}</ul><h3>Elma’s diary</h3><ul>${elmaRows()}</ul><h3>Albums and EPs</h3><ul>${S.things.filter(o => !o.loose).map(o => row('shelf-' + o.id, o, o.kind + ', ' + o.date.slice(-4))).join('')}</ul><h3>Outside the albums</h3><ul><li><a href="#shelf-radio"><b>The radio</b><small>Tribute covers and guest songs</small></a></li></ul><p class="note">Unofficial fan site. All music and videos belong to Yorushika and their labels, and play from their official YouTube, Spotify and Apple Music pages. The background music is an original piano piece made for this site, using the Salamander Grand Piano samples by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). The 3D artwork here is original, and the oil lantern is modelled after Katō Ryū’s cover painting for ${ja('幻燈')}. The tab icon is not this site’s own drawing.</p><p class="note"><a href="https://yorushika.com/" target="_blank" rel="noopener">Yorushika’s official site</a></p>`
+    contents: () => `<h2>Contents</h2><div class="find"><input id="q" type="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the songs" placeholder="Search ${count} songs"><button class="back in" type="button" data-random>Take me somewhere</button></div><p id="none" class="note" role="status"></p><ul id="found" class="songs"></ul><div id="rest"><ul><li><a href="#sky"><b>The sky</b><small>${seen.size ? `${seen.size} of ${count} songs visited` : count + ' songs'}</small></a></li></ul><h3>Places to go</h3><ul>${places()}</ul><h3>Letter box</h3><ul>${lrows()}</ul><h3>Picture book</h3><ul>${S.book.map(b => row('book-' + b.id, b, b.work || 'In its own words')).join('')}</ul><h3>Elma’s diary</h3><ul>${elmaRows()}</ul><h3>Albums and EPs</h3><ul>${S.things.filter(o => !o.loose).map(o => row('shelf-' + o.id, o, o.kind + ', ' + o.date.slice(-4))).join('')}</ul><h3>Outside the albums</h3><ul><li><a href="#shelf-radio"><b>The radio</b><small>Tribute covers and guest songs</small></a></li></ul><p class="note">Unofficial fan site. All music and videos belong to Yorushika and their labels, and play from their official YouTube, Spotify and Apple Music pages. The background music is an original piano piece made for this site, using the Salamander Grand Piano samples by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). The 3D artwork here is original, and the oil lantern is modelled after Katō Ryū’s cover painting for ${ja('幻燈')}. The tab icon is not this site’s own drawing.</p><p class="note"><a href="https://yorushika.com/" target="_blank" rel="noopener">Yorushika’s official site</a></p></div>`
   };
 
   let has3d = false, shown = '', last = '', page = 0, day = 0; // page and day: where the picture book and the diary were left open
-  const inset = open => !open ? { right: 0, bottom: 0 } : innerWidth < 760 ? { right: 0, bottom: innerHeight * .52 } : { right: panel.offsetWidth || Math.min(430, innerWidth * .42), bottom: 0 };
+  // On a phone the panel is a sheet over the lower half. Lowered, it keeps only the title and the way to the next song.
+  const phone = () => innerWidth < 760, player = $('player'), dock = () => player.hidden ? 0 : player.offsetHeight;
+  const inset = open => phone() ? { right: 0, bottom: dock() + (open ? panel.offsetHeight : 0) } : { right: open ? panel.offsetWidth : 0, bottom: 0 };
+  const fit = () => { const st = document.body.style; st.setProperty('--dock', dock() + 'px'); st.setProperty('--sheet', dock() + (panel.hidden ? 0 : panel.offsetHeight) + 'px'); };
+  const reframe = () => { fit(); if (Desk.ok) Desk.frame(inset(!panel.hidden)); };
+  function lower(on) {
+    if (on === document.body.classList.contains('low') || (on && !phone())) return; const h = panel.offsetHeight; document.body.classList.toggle('low', on); panel.scrollTop = 0;
+    const g = panel.querySelector('.grip'); if (g) { g.setAttribute('aria-expanded', !on); g.setAttribute('aria-label', on ? 'Show the text' : 'Show more of the scene'); }
+    if (!on && !matchMedia('(prefers-reduced-motion:reduce)').matches) panel.animate([{ transform: `translateY(${panel.offsetHeight - h}px)` }, { transform: 'none' }], { duration: 280, easing: 'ease-out' }); reframe();
+  }
   function show(html, cls = '') {
     const was = !panel.hidden; panel.hidden = !html; panel.className = cls; document.body.classList.toggle('away', !!html);
-    if (html && html !== shown) { panel.innerHTML = html; panel.scrollTop = 0; if (was || last) panel.focus({ preventScroll: true }); } shown = html;
+    if (html && html !== shown) {
+      const low = document.body.classList.contains('low'); panel.innerHTML = (cls === 'list' || !has3d ? '' : `<button class="grip" type="button" aria-expanded="${!low}" aria-label="${low ? 'Show the text' : 'Show more of the scene'}"></button>`) + html;
+      const t = panel.querySelector('.turn'); if (t) panel.append(t); panel.classList.toggle('turns', !!t); panel.scrollTop = 0; marks(); if (was || last) panel.focus({ preventScroll: true });
+    } shown = html; fit();
   }
   function route() {
     let h = location.hash.slice(1) || 'desk', m, i; if (h === 'desk' && !has3d) h = 'contents'; if (h === last) return;
     let html = '', cls = '', view = 'home', letter = -1, o = {}; if (/^star-/.test(h)) left[area(h)] = h;
-    if (h === 'contents') html = pages.contents();
+    if (h === 'contents') { html = pages.contents(); cls = 'list'; }
     else if (h === 'letters') { html = pages.letters(); view = 'box'; }
     else if ((m = h.match(/^letter-(.+)/)) && (i = S.letters.findIndex(l => l.id === m[1])) >= 0) { html = pages.letter(S.letters[i], i); cls = 'letter'; view = 'box'; letter = i; }
     else if (h === 'book' || (m = h.match(/^book-(.+)/))) { i = m ? Math.max(0, S.book.findIndex(b => b.id === m[1])) : page; page = i; html = pages.book(S.book[i], i); view = 'book'; Desk.setSpread(i); }
@@ -96,8 +123,10 @@
     else if ((m = h.match(/^star-(.+)-(\d+)$/)) && (i = rel(m[1])) && i.songs[m[2] - 1]) { const w = S.worlds[m[1]]; html = pages[w ? 'tale' : 'star'](i, m[2] - 1); view = w ? 'world' : 'sky'; o = w ? { world: w.world, stop: w.from + +m[2] - 1 } : { sky: m[1], star: m[2] - 1 }; }
     else if (h === 'elma' || (m = h.match(/^elma-(.+)/))) { i = m ? Math.max(0, S.elma.findIndex(q => q.id === m[1])) : day; day = i; html = pages.elma(S.elma[i], i); view = 'world'; o = { world: 'elma', stop: i }; }
     else if ((m = h.match(/^shelf-(.+)/)) && (i = S.things.findIndex(o => o.id === m[1])) >= 0) { html = pages.thing(S.things[i], i); view = S.things[i].id; }
+    if (h === 'contents' || !html || area(h) !== area(last || 'desk')) document.body.classList.remove('low');
+    visit(h === 'book' ? 'book-' + S.book[page].id : h === 'elma' ? 'elma-' + S.elma[day].id : h); if (html && h !== 'contents') left.last = h;
     show(html, cls); menu.textContent = h === 'contents' ? 'Close' : 'Contents'; menu.setAttribute('aria-expanded', h === 'contents'); menu.hidden = !has3d && h === 'contents';
-    if (h === 'sky') $('skynote').firstElementChild.outerHTML = leave().replace('class="back"', 'class="back in"');
+    if (h === 'sky') { $('skynote').firstElementChild.outerHTML = leave().replace('class="back"', 'class="back in"'); $('skynote').lastElementChild.textContent = (seen.size ? `${seen.size} of ${count} songs visited.` : 'Songs you visit shine brighter.') + ' Drag to look around.'; }
     document.body.classList.toggle('sky', h === 'sky' && has3d); if (view !== 'sky' || o.sky !== drawn) draw(view === 'sky' ? o.sky || '' : null); mark1(o.star ?? -1);
     Desk.go(view, { letter, inset: inset(!!html), ...o }); last = h;
   }
@@ -114,7 +143,7 @@
     drawn = id === null ? null : id || undefined; spots = [];
     if (id === null) { stars.innerHTML = ''; stars.className = ''; return; }
     stars.className = id ? 'near' : 'all';
-    stars.innerHTML = id ? rel(id).songs.map((q, i) => `<a href="#${starLink(rel(id), i)}" data-s="${i}" class="${side(id, i)}${rel(id).pages[i] ? ' full' : ''}"><span lang="ja">${esc(q[0])}</span></a>`).join('') : S.sky.releases.map(r => rel(r.id)).map(r => `<a href="#sky-${r.id}"><span${r.jp ? ' lang="ja"' : ''}>${esc(r.name)}<small>${r.kind ? r.kind.slice(-4) : { singles: '2023 to 2026', radio: '2019 to 2026' }[r.id]}</small></span></a>`).join('');
+    stars.innerHTML = id ? rel(id).songs.map((q, i) => `<a href="#${starLink(rel(id), i)}" data-s="${i}" class="${side(id, i)}${seen.has(starLink(rel(id), i)) ? ' seen' : ''}"><span lang="ja">${esc(q[0])}</span></a>`).join('') : S.sky.releases.map(r => rel(r.id)).map(r => `<a href="#sky-${r.id}"><span${r.jp ? ' lang="ja"' : ''}>${esc(r.name)}<small>${r.kind ? r.kind.slice(-4) : { singles: '2023 to 2026', radio: '2019 to 2026' }[r.id]}</small></span></a>`).join('');
     spots = [...stars.children].map((a, i) => [a, id || S.sky.releases[i].id, id ? i : -1]);
   }
   const mark1 = i => { stars.querySelectorAll('a').forEach((a, n) => a.classList.toggle('on', drawn !== undefined && n === i)); };
@@ -152,20 +181,58 @@
   let want = true; try { want = localStorage.getItem('loop') !== 'off'; } catch (e) { }
   music.innerHTML = '<button type="button"></button>'; const button = music.firstChild;
   const play = () => song.play().catch(() => { });
+  let held = false; // the piano is waiting for a song to finish
   function setMusic(on, save) {
-    want = on; const t = on ? 'Pause music' : 'Play music'; button.setAttribute('aria-label', t); button.title = t; music.className = on ? 'on' : '';
+    if (save !== undefined) want = on; const t = on ? 'Pause music' : 'Play music'; button.setAttribute('aria-label', t); button.title = t; music.className = on ? 'on' : '';
     if (save) try { localStorage.setItem('loop', on ? 'on' : 'off'); } catch (e) { }
     on ? play() : song.pause();
   }
-  setMusic(want); button.onclick = () => setMusic(!want, true);
-  const nudge = e => { if (want && song.paused && !e.target.closest?.('#music,[data-play],[data-spotify],[data-apple],[target=_blank]')) play(); };
+  setMusic(want); button.onclick = () => { const on = held || !want; held = false; setMusic(on, true); };
+  const nudge = e => { if (want && !held && song.paused && !e.target.closest?.('#music,[data-play],[data-spotify],[data-apple],[target=_blank]')) play(); };
   for (const t of ['pointerup', 'keydown']) addEventListener(t, nudge);
-  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) { setMusic(false); b.replaceWith(frame('https://www.youtube-nocookie.com/embed/' + b.dataset.play + '?autoplay=1', b.dataset.title)); } const s = e.target.closest('[data-spotify]'); if (s) { setMusic(false); const f = frame('https://open.spotify.com/embed/track/' + s.dataset.spotify, s.dataset.title); f.className = 'spotify'; s.replaceWith(f); } const m = e.target.closest('[data-apple]'); if (m) { setMusic(false); const f = frame('https://embed.music.apple.com/jp/album/' + m.dataset.apple, m.dataset.title); f.className = 'apple'; m.replaceWith(f); } });
+  /* The song player. It stays at the edge of the screen while the visitor walks on, until they close it. */
+  const KINDS = { play: id => 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1', spotify: id => 'https://open.spotify.com/embed/track/' + id, apple: id => 'https://embed.music.apple.com/jp/album/' + id };
+  let now = '';
+  const kind = b => Object.keys(KINDS).find(k => b.dataset[k]);
+  function marks() { for (const b of panel.querySelectorAll('button.video')) { const k = kind(b), on = now === k + b.dataset[k]; b.dataset.t ??= b.textContent; b.disabled = on; b.textContent = on ? 'In the player below' : b.dataset.t; } }
+  function start1(b) {
+    const k = kind(b), id = b.dataset[k], from = here(); now = k + id; held = true; setMusic(false);
+    player.className = k; player.innerHTML = `<div><button type="button" data-shut aria-label="Close the player" title="Close the player">✕</button><a href="#${esc(from)}" aria-label="Go to the page of ${esc(b.dataset.title)}" title="Go to this song">♪</a></div>`;
+    player.prepend(frame(KINDS[k](id), b.dataset.title)); player.hidden = false; marks(); reframe();
+  }
+  function stop1() { player.innerHTML = ''; player.hidden = true; now = ''; marks(); reframe(); if (held) { held = false; setMusic(want); } if (!panel.hidden) panel.focus({ preventScroll: true }); }
+  document.addEventListener('click', e => {
+    const q = s => e.target.closest?.(s), b = q('button.video'); if (b && kind(b)) start1(b); if (q('[data-shut]')) stop1(); if (q('[data-random]')) wander();
+    if (q('.grip')) lower(!document.body.classList.contains('low')); else if (document.body.classList.contains('low') && q('#panel h2')) lower(false);
+  });
+  // Searching in the contents.
+  const seek = e => {
+    if (e.target.id !== 'q') return; const t = e.target.value.trim(), L = t ? search(t) : []; panel.classList.toggle('finding', !!t || e.type === 'focusin'); fit(); if (e.type === 'focusin') return;
+    $('rest').hidden = !!t; $('none').textContent = !t ? '' : L.length ? `${L.length} ${L.length === 1 ? 'song' : 'songs'}` : 'No song found. Try its Japanese, romaji or English title.';
+    $('found').innerHTML = L.map(q => `<li><a href="#${q.h}" class="${seen.has(q.h) ? 'seen' : ''}"><b lang="ja">${esc(q.jp)}</b><small>${q.en === q.jp ? '' : esc(q.en) + ', '}<span lang="ja">${esc(q.on)}</span></small></a></li>`).join('');
+  };
+  panel.addEventListener('input', seek); panel.addEventListener('focusin', seek);
+  panel.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key === 'Enter') { const a = $('found').querySelector('a'); if (a) { e.preventDefault(); e.target.blur(); to(a.hash.slice(1)); } } });
+  /* Swiping on a phone: sideways turns to the next song, down lowers the text, up brings it back. */
+  let sw = null; const quiet = () => !has3d || !phone() || panel.hidden || last === 'contents';
+  for (const el of [panel, canvas]) {
+    el.addEventListener('touchstart', e => { sw = e.touches.length > 1 || quiet() ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, top: el === canvas || panel.scrollTop <= 0, way: '' }; }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      if (!sw) return; const x = e.touches[0].clientX - sw.x, y = e.touches[0].clientY - sw.y, low = document.body.classList.contains('low');
+      if (!sw.way && Math.hypot(x, y) > 9) sw.way = Math.abs(x) > Math.abs(y) * 1.3 ? (panel.querySelector('.turn') ? 'side' : 'no') : (y > 0 ? sw.top && !low : low) ? 'up' : 'no';
+      if (sw.way === 'side' || sw.way === 'up') { if (e.cancelable) e.preventDefault(); sw.dx = x; sw.dy = y; panel.style.transform = sw.way === 'side' ? `translateX(${(x * .3).toFixed(1)}px)` : `translateY(${Math.max(0, y).toFixed(1)}px)`; }
+    }, { passive: false });
+    const end = e => {
+      if (!sw) return; const { way, dx, dy } = sw; sw = null; if (way !== 'side' && way !== 'up') return; panel.style.transform = ''; if (e.type === 'touchcancel') return;
+      if (way === 'side' && Math.abs(dx) > 55) to(panel.querySelectorAll('.turn a')[dx < 0 ? 1 : 0].hash.slice(1)); else if (way === 'up' && Math.abs(dy) > 45) lower(dy > 0);
+    };
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  }
   menu.onclick = () => here() === 'contents' ? shut() : to('contents');
   addEventListener('popstate', arrive); addEventListener('hashchange', arrive);
-  addEventListener('resize', () => Desk.ok && Desk.setInset(inset(!panel.hidden)));
+  addEventListener('resize', () => { if (!phone()) document.body.classList.remove('low'); fit(); if (Desk.ok) Desk.setInset(inset(!panel.hidden)); });
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || (e.target.id === 'q' && e.key !== 'Escape')) return;
     if (inSky()) { const n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n) { e.preventDefault(); coast = 0; return Desk.slide.next(n); } }
     if (e.key === 'Escape' && last !== 'desk') { const b = last === 'sky' ? $('skynote').firstElementChild : panel.querySelector('a.back'); return last === 'contents' ? shut() : to(b ? b.hash.slice(1) : 'desk'); }
     const n = panel.querySelectorAll('.turn a'); if (!panel.hidden && n.length && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) to(n[e.key === 'ArrowRight' ? 1 : 0].hash.slice(1));
@@ -190,7 +257,7 @@
   canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.timeStamp - tick < 60) return; tick = e.timeStamp; const h = Desk.hit(e.clientX, e.clientY); canvas.classList.toggle('over', !!h); Desk.hover(h && h.letter); pin.forEach(a => a.classList.toggle('on', !!h && a.dataset.id === h.id)); });
 
   const start = () => {
-    has3d = Desk.init(canvas, place); document.body.classList.toggle('flat', !has3d); arrive(); $('wait').classList.add('gone');
+    has3d = Desk.init(canvas, place); if (has3d) for (const q of songs) if (seen.has(q.h)) Desk.seen(q.id, q.i); document.body.classList.toggle('flat', !has3d); arrive(); $('wait').classList.add('gone');
   };
   // Wait briefly for the lettering, because it is painted onto the envelopes and pages.
   const jp = S.sky.releases.flatMap(r => r.songs.map(q => q[0])).join('') + 'エルマ月光ソナタ';

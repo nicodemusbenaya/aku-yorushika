@@ -160,6 +160,19 @@ window.SITE.sky = {
       ["猫日", "Cat Day", "0xqOOO6CG11e3Wu20cElk7", "suis, opening theme of the anime 猫と竜, with music by Kitani Tatsuya (2026)."]] }
   ],
   names: { singles: ['Between albums', 'Singles that are not on an album yet'], radio: ['The radio', 'Covers for tribute albums, and suis singing with others'] },
+  // How the titles read in our alphabet, for the search. A slash divides several spellings.
+  romaji: {
+    'summer-grass': ["natsukage piano wo hiku", "cattleya / katorea", "itte", "ano natsu ni sake", "hikou", "kutsu no hanabi", "kumo to yuurei"],
+    'loser-dog': ["zense", "makeinu ni encore wa iranai / makeinu ni ankooru wa iranai", "bakudanma", "hitchcock / hicchikokku", "rakka", "juntoumei shounen", "tada kimi ni hare", "toumin", "natsu basutei kimi wo matsu"],
+    'letter-box': ["hachigatsu sanjuuichinichi / august 31", "ai nijou", "hachigatsu bou tsukiakari", "shikaki to coffee / shikaki to koohii", "shichigatsu juusannichi / july 13", "odorou ze", "rokugatsu wa ameagari no machi wo kaku", "gogatsu wa hanarokushou no madobe kara", "yomagai", "gogatsu muika / may 6", "parade / pareedo", "elma / eruma", "shigatsu tooka / april 10", "dakara boku wa ongaku wo yameta"],
+    'elma-diary': ["shasou", "ui ichijou / uichijou", "yuunagi bou hanamadoi", "ame to cappuccino / ame to kapuchiino", "mizuumi no machi / umi no machi", "kamisama no dance / kamisama no dansu", "ame haruru / ame hareru", "aruku", "kokoro ni ana ga aita", "mori no kyoukai", "koe", "amy / eimii", "kaitei tsukiakari", "nautilus / noochirasu"],
+    'cassette': ["ongaku dorobou no jihaku", "hirutonbi", "haru hisagi", "bakudanma", "seinenki akisu", "replicant / repurikanto", "hanamotase", "shukaki ongaku dorobou", "tousaku / plagiarism", "shisouhan", "toubou", "younenki omoide no naka", "yakou", "hana ni bourei"],
+    'cherry-branch': ["goutou to hanataba", "haru dorobou", "sousaku", "kaze wo hamu", "usotsuki"],
+    'magic-lantern': ["natsu no shouzou", "miyako ochi", "bremen / bureemen", "chinokate", "yukiguni", "tsuki ni hoeru", "yon go ichi / fahrenheit 451", "pas de deux / padodu", "matasaburou", "kutsu no hanabi", "roujin to umi", "sayonara morten / sayonara moruten", "isana", "sayuumou", "algernon / arujaanon", "daiichiya / dai ichi ya", "dainiya", "daisanya", "daiyonya / daiyoya", "daigoya", "dairokuya", "dainanaya / daishichiya", "daihachiya", "daikuya", "daijuuya"],
+    'second-person': ["souchou yuubin uke", "kumo ni naru", "hana mo zawameku", "mashou", "playsick / pureishikku", "post haru / posuto haru", "taiyou", "haru", "wasurete kudasai", "shura", "kaseijin", "rubato / rubaato", "kasou", "aporia", "hebi", "umeki", "kitsutsuki", "hitchcock / hicchikokku", "gekkouyoku", "chidori", "kai", "umi he / umi e"],
+    'singles': ["telepath / terepasu", "shayou", "akane", "abuku", "kumo wo nuke kazashimo he watashi dake / kumo wo nuke kazashimo e watashi dake"],
+    'radio': ["make up shadow", "yuu sansan / yuusansan", "darma grand prix / daruma grand prix", "unravel", "melt", "toki wo mekuru yubi", "heikousen", "shounen jidai", "uchuu no kisetsu", "saigo no shinzou", "samsara / sansaara", "balk", "senjitsu wa romance / senjitsu wa romansu", "travelers", "night routine / naitoruutiin", "hoshi meguru uta / hoshi meguru shi", "vous", "wakamono no subete", "souls / souruzu", "kami hikouki", "synchrome", "tomoshiboshi / tomoshibi boshi", "starlight / sutaaraito", "kono natsu no hikari", "starry night", "suisei biyori", "kaze no anthem / kaze no ansemu", "nekobi / nekonichi / nekohi"]
+  },
   // The shape of each constellation: one point per song (x right, y up, from -1 to 1), then the lines between them, then any extra outline without stars.
   shapes: {
     'summer-grass': [[[0, -1], [.06, -.4], [0, .2], [-.62, .4], [-.02, .95], [.62, .42], [.5, -.62]], [[0, 1], [1, 2], [2, 3], [2, 4], [2, 5], [3, 4], [4, 5], [1, 6]]],
