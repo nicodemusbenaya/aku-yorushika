@@ -1,6 +1,14 @@
 # カトレア
 
-An unofficial fan site for [Yorushika](https://yorushika.com/): a moonlit desk with Amy's letters to Elma, a pop-up picture book for 幻燈, one small object for each release, an old radio for covers and guest songs, a night sky with one star for each of 143 songs, and the world of エルマ, one scene for each of its 14 songs.
+An unofficial fan site for [Yorushika](https://yorushika.com/): a moonlit desk with Amy's letters to Elma, a pop-up picture book for 幻燈, one small object for each release, an old radio for covers and guest songs, and a night sky with one star for each of 143 songs. Every star opens a page about its song, and most lead to a place of their own:
+
+- エルマ: fourteen small islands along Elma's journey
+- 夏草が邪魔をする and 負け犬にアンコールはいらない: a summer town, from afternoon into night
+- 盗作: the thief's room, where each song is taken onto a cassette
+- 創作: a cherry tree that loses its blossom as you go
+- 幻燈: twenty-five painted slides on a wall
+- 二人称: twenty-two envelopes that open into paper scenes
+- Singles, covers and guest songs: a night train with one stop per song
 
 Plain HTML, CSS and JavaScript with no build step. To run it locally:
 
@@ -13,8 +21,10 @@ Then open http://localhost:8000.
 - `js/content.js`: all the text, dates, songs and links
 - `js/songs.js`: the song list, the constellations and the text of the エルマ world
 - `js/scene.js`: the desk, the objects, the letter box, the book and the sky
+- `js/tales.js`: what each song says, for all the places except the letters and エルマ
 - `js/places.js`: the scenes that stand on the letters
-- `js/worlds.js`: the scenes of the エルマ world
+- `js/worlds.js`: the pieces all places share, and the scenes of the エルマ world
+- `js/town.js`, `js/room.js`, `js/tree.js`, `js/lantern.js`, `js/letters.js`, `js/train.js`: the other places
 - `js/app.js`: pages, music and navigation
 
 ## Credits

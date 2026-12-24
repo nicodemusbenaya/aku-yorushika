@@ -1,32 +1,14 @@
-/* Worlds you can enter from an object on the desk. Each one is its own 3D scene with a row of stops.
-   elma: fourteen small islands on a quiet sea, one per song, in the order of Elma's diary.
-   k holds the shape helpers from scene.js. */
-window.WORLDS = {
-  elma(k) {
-    const { T, V, M, add, G, box, cyl, ball, cone, tube, paint, petal, petalMat, rnd, mincho } = k;
-    const scene = new T.Scene(), GAP = 30, SEA = -.5, still = k.still;
-    const at = i => V(i * GAP, i === 11 ? -17 : 0, Math.sin(i * 1.1) * 7);
+/* Worlds you can enter from the sky or from an object on the desk. Each one is its own 3D scene with a row of stops.
+   KIT: what they share. Sky, light, moon, stars and water that change from stop to stop, and small pieces to build with.
+   k holds the shape helpers from scene.js. at(i): where stop i is. AIR: the colours of each stop. */
+window.KIT = (k, { at, AIR: air, SEA = -.5, fog = [13, 62], near = 1.15, wide = true, dusk = 1, tune = () => { } }) => {
+    const { T, V, M, add, G, box, cyl, ball, cone, tube, paint, petal, petalMat, rnd, mincho } = k, scene = new T.Scene(), count = air.length;
     const lit = M('#d99a4c', { emissive: '#ffb04a', emissiveIntensity: .8 }), dim = M('#33475a');
     const flat = (color, opacity = 1, o = {}) => new T.MeshBasicMaterial({ color, opacity, transparent: opacity < 1, depthWrite: opacity === 1, ...o });
     const soft = m => { m.castShadow = false; return m; };
 
     /* sky, light and air for each stop: horizon, middle, top, sea, light colour and strength, stars, moon or sun [x, y, size, colour] */
-    const AIR = [
-      ['#dfe3cf', '#9cc3c9', '#5f97ae', '#7fabb3', '#fff3d6', 2.9, 0, [52, 13, 9, '#fff9e4']],
-      ['#f0c9a6', '#a98fa6', '#4d5f8c', '#7d7f9c', '#ffd9b0', 2.7, .25, [-46, 16, 9, '#ffe9c4']],
-      ['#c6dcd9', '#87b2be', '#45788f', '#6d9caa', '#f3f3e0', 2.7, 0, [40, 15, 7, '#fbf8e6']],
-      ['#7d6a94', '#43507f', '#18264a', '#3b4a72', '#d9d6f2', 2.3, .8, [34, 14, 6, '#fbf3d2']],
-      ['#6f93a4', '#3a627e', '#142f4b', '#38617a', '#dcebf0', 2.2, .5, [8, 14, 5.6, '#fbf8e4']],
-      ['#cfe0cf', '#79b0b9', '#3a7292', '#4e8c9d', '#fff2d2', 3, 0, [-60, 46, 8, '#fffbe8']],
-      ['#9db5a3', '#54807f', '#23474f', '#4d7776', '#eef0d8', 2.4, .1, [36, 12, 7, '#f6f3da']],
-      ['#d8cfc4', '#86a3b0', '#41627b', '#64879a', '#f6e8d6', 2.7, 0, [-32, 11, 7, '#fff3da']],
-      ['#a89a92', '#6d7480', '#3a4657', '#6a7079', '#f3dcc4', 2.5, 0, null],
-      ['#4f7f96', '#23536f', '#0b2743', '#1d4a66', '#cfe6ee', 2.2, .8, [10, 13, 5.4, '#f3f6e4']],
-      ['#c97f7d', '#6a527f', '#232c56', '#5a4c74', '#ffd0bd', 2.4, .7, [0, 2.5, 11, '#ffe7c8']],
-      ['#1d5b73', '#134a66', '#1f7d92', '#1d5b73', '#c4eef0', 2.2, 0, null],
-      ['#5b7f98', '#2d4f73', '#101f3e', '#36597a', '#e2e6f4', 2, .9, [-25, 11, 4.6, '#fbf6dc']],
-      ['#f0a37c', '#90668f', '#2f3667', '#a0707f', '#ffc79c', 2.6, .5, [-6, 3, 12, '#ffdfae']]
-    ].map(a => a.map((v, i) => typeof v === 'string' ? new T.Color(v) : i === 7 && v ? [v[0], v[1], v[2], new T.Color(v[3])] : v));
+    const AIR = air.map(a => a.map((v, i) => typeof v === 'string' ? new T.Color(v) : i === 7 && v ? [v[0], v[1], v[2], new T.Color(v[3])] : v));
 
     const u = { a: { value: new T.Color() }, b: { value: new T.Color() }, c: { value: new T.Color() } };
     const dome = new T.Mesh(new T.SphereGeometry(300, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: u,
@@ -38,10 +20,10 @@ window.WORLDS = {
     const stars = new T.Points(sg, new T.PointsMaterial({ color: '#f3f4e4', size: 1.8, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false })); sky.add(stars);
     const glow = paint(256, 256, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 24, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,250,230,.7)'); g.addColorStop(.4, 'rgba(255,240,214,.2)'); g.addColorStop(1, 'rgba(255,240,214,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
     const moon = G(sky), halo = new T.Mesh(new T.PlaneGeometry(5, 5), new T.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, fog: false })), disc = new T.Mesh(new T.CircleGeometry(1, 56), new T.MeshBasicMaterial({ transparent: true, fog: false })); halo.position.z = -.5; moon.add(halo, disc); halo.renderOrder = -4; disc.renderOrder = -3;
-    scene.fog = new T.Fog('#fff', 13, 62);
-    const sea = new T.Mesh(new T.PlaneGeometry(700, 500), new T.MeshBasicMaterial({ side: T.DoubleSide })); sea.rotation.x = -Math.PI / 2; scene.add(sea);
+    scene.fog = new T.Fog('#fff', ...fog);
+    const sea = new T.Mesh(new T.PlaneGeometry(700, 500), new T.MeshBasicMaterial({ side: T.DoubleSide })); sea.rotation.x = -Math.PI / 2; scene.add(sea); sea.visible = wide;
     const glint = G(scene), gm = flat('#fffbe6', .5, { depthWrite: false }); for (let i = 0; i < 90; i++) { const m = new T.Mesh(new T.PlaneGeometry(.5 + rnd() * 1.9, .035), gm); m.rotation.x = -Math.PI / 2; const z = 5 - i * .36; m.position.set((rnd() - .5) * (12 + i * .5), SEA + .02, z); m.userData.p = rnd() * 6; glint.add(m); }
-    const hemi = new T.HemisphereLight('#dbe8ee', '#4a4d55', 1.5), key = new T.DirectionalLight('#fff', 2.5), fill = new T.DirectionalLight('#f4e0cd', .95); scene.add(hemi, key, key.target, fill, fill.target);
+    const hemi = new T.HemisphereLight('#dbe8ee', '#4a4d55', 1.5 * dusk), key = new T.DirectionalLight('#fff', 2.5), fill = new T.DirectionalLight('#f4e0cd', .95 * dusk); scene.add(hemi, key, key.target, fill, fill.target);
     key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 8, bottom: -5, near: 1, far: 30 }); key.shadow.bias = -.0006; key.shadow.normalBias = .03; key.shadow.radius = 5;
 
     /* ---------- shared pieces ---------- */
@@ -60,21 +42,59 @@ window.WORLDS = {
     const blades = (g, n, r, c = ['#5f9068', '#8fb574']) => { const b = new T.ConeGeometry(.02, .3, 3); for (let i = 0; i < n; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()) * r; soft(add(g, b, c[i % 2], [Math.cos(a) * q, .13, Math.sin(a) * q * .75], [0, 0, rnd() * .5 - .25], [1, .6 + rnd() * .8, 1])); } };
     const sheet = (g, s = 1, c = '#f6f1e2') => { const q = soft(add(g, new T.PlaneGeometry(.26 * s, .36 * s, 4, 1), M(c, { side: T.DoubleSide, emissive: c, emissiveIntensity: .18 }))); for (let i = 0; i < 4; i++) soft(add(q, new T.PlaneGeometry(.18 * s, .009 * s), flat('#6a7785', 1, { side: T.DoubleSide }), [0, (.1 - i * .065) * s, .004])); return q; };
     /* Elma: small, plain, and mostly seen from behind */
-    const girl = (g, p, ry = 0, { sit = 0, coat = '#2c4460', hair = '#23242c' } = {}) => {
+    const girl = (g, p, ry = 0, { sit = 0, coat = '#2c4460', hair = '#23242c', boy = 0 } = {}) => {
       const e = G(g, p, ry), sk = M('#efd2bd', { smooth: 1 }); e.scale.setScalar(.82); const y = sit ? -.2 : 0, L = [];
       for (const x of [-.055, .055]) { const l = G(e, [x, .34 + y, 0]); if (sit) { add(l, box(.065, .065, .26), sk, [0, .03, .13]); add(l, box(.06, .26, .06), sk, [0, -.1, .25]); add(l, box(.07, .05, .13), '#3b2d2a', [0, -.24, .28]); } else { add(l, box(.06, .34, .06), sk, [0, -.17, 0]); add(l, box(.07, .06, .13), '#3b2d2a', [0, -.32, .02]); } L.push(l); }
-      const body = new T.LatheGeometry([[.19, .28], [.17, .42], [.115, .62], [.12, .76], [.06, .84], [0, .85]].map(q => new T.Vector2(...q)), 16); add(e, body, M(coat, { smooth: 1, side: T.DoubleSide }), [0, y, 0]); add(e, box(.2, .035, .16), '#f1ece0', [0, .8 + y, .01]);
+      const body = new T.LatheGeometry([[.19, .28], [.17, .42], [.115, .62], [.12, .76], [.06, .84], [0, .85]].map(q => new T.Vector2(...q)), 16); if (boy) { add(e, cyl(.1, .115, .42, 14), M(coat, { smooth: 1 }), [0, .62 + y, 0]); add(e, box(.2, .16, .14), '#39414d', [0, .37 + y, 0]); } else add(e, body, M(coat, { smooth: 1, side: T.DoubleSide }), [0, y, 0]); add(e, box(.2, .035, .16), '#f1ece0', [0, .8 + y, .01]);
       for (const s of [-1, 1]) add(e, cyl(.032, .028, .34, 8), M(coat, { smooth: 1 }), [s * .145, .63 + y, sit ? .05 : 0], [sit ? -.6 : 0, 0, s * .16]);
-      add(e, ball(.13, 18), sk, [0, .97 + y, .01]); add(e, ball(.15, 18), M(hair, { smooth: 1, roughness: .5 }), [0, 1.0 + y, -.025], [-.15, 0, 0], [1.04, 1, .95]); add(e, cyl(.145, .16, .14, 18), M(hair, { smooth: 1, roughness: .5 }), [0, .91 + y, -.04]); e.userData.legs = L; return e;
+      add(e, ball(.13, 18), sk, [0, .97 + y, .01]); add(e, ball(.15, 18), M(hair, { smooth: 1, roughness: .5 }), [0, 1.0 + y, -.025], [-.15, 0, 0], [1.04, 1, .95]); if (!boy) add(e, cyl(.145, .16, .14, 18), M(hair, { smooth: 1, roughness: .5 }), [0, .91 + y, -.04]); e.userData.legs = L; return e;
     };
     const guitar = (g, p, r, s = 1) => { const o = G(g, p); o.rotation.set(...r); o.scale.setScalar(s); const w = M('#c98d52', { smooth: 1, roughness: .4 }), d = '#5a3b30', F = [Math.PI / 2, 0, 0]; add(o, cyl(.24, .24, .11, 28), w, [0, .24, 0], F); add(o, cyl(.18, .18, .11, 26), w, [0, .5, 0], F); add(o, cyl(.068, .068, .008, 20), '#3b2a26', [0, .4, .056], F); add(o, box(.06, .66, .04), d, [0, .92, .04]); add(o, box(.1, .17, .04), d, [0, 1.32, .035]); add(o, box(.13, .025, .015), '#3b2a26', [0, .18, .062]); for (const x of [-.017, 0, .017]) soft(add(o, box(.003, 1.08, .003), '#f2ecd8', [x, .73, .068])); return o; };
     const rain = (i, g, n, r, h, c = '#dcebf0') => { const p = new Float32Array(n * 6), s = [...Array(n)].map(() => [(rnd() - .5) * r * 2, rnd(), (rnd() - .5) * r * 1.5, .55 + rnd() * .4]), q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(p, 3)); const l = new T.LineSegments(q, new T.LineBasicMaterial({ color: c, transparent: true, opacity: .5 })); l.frustumCulled = false; g.add(l); beat(i, t => { s.forEach(([x, o, z, v], n) => { const y = h * (1 - (t * v + o) % 1); p.set([x, y, z, x + .015, y + .17, z], n * 6); }); q.attributes.position.needsUpdate = true; }); };
     const ripples = (i, g, n, f, s = .25) => { const R = [...Array(n)].map((_, a) => { const [x, y, z] = f(); const m = soft(add(g, new T.RingGeometry(.86, 1, 26), flat('#eef5f0', .7, { depthWrite: false }), [x, y, z], [-Math.PI / 2, 0, 0])); m.userData.o = a / n; return m; }); beat(i, t => R.forEach(m => { const v = (t * .55 + m.userData.o) % 1; m.scale.setScalar(.01 + v * s); m.material.opacity = .65 * (1 - v); })); };
+    const view = [], stop = (i, look, dir, hx, hy) => { view[i] = { look, dir, hx, hy }; };
+
+    const mix = f => { // f may lie between two stops while the camera is moving
+      const i = Math.max(0, Math.min(count - 2, Math.floor(f))), q = Math.min(1, Math.max(0, f - i)), A = AIR[i], B = AIR[i + 1], L = (n, o) => o.copy(A[n]).lerp(B[n], q), N = n => A[n] + (B[n] - A[n]) * q;
+      L(0, u.a.value); L(1, u.b.value); L(2, u.c.value); L(0, scene.fog.color); L(3, sea.material.color); L(4, key.color); key.intensity = N(5); stars.material.opacity = N(6); stars.visible = N(6) > .01;
+      const ma = A[7], mb = B[7], m = ma && mb ? 1 : ma ? 1 - q : mb ? q : 0, a = ma || mb, b = mb || ma; moon.visible = m > .01; if (a) { moon.position.set(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, -190); moon.scale.setScalar(a[2] + (b[2] - a[2]) * q); disc.material.color.copy(a[3]).lerp(b[3], q); disc.material.opacity = halo.material.opacity = m; }
+      isles.forEach((g, n) => g.visible = Math.abs((g.userData.near ?? n) - f) < near);
+      const p = at(i).lerp(at(i + 1), q); tune(f, p, W); key.target.position.copy(p); key.position.copy(p).add(V(4.5, 9, 6.5)); fill.target.position.copy(p); fill.position.copy(p).add(V(-6, 4, 5)); glint.position.set(p.x, 0, p.z - 1.5); glint.visible = wide && p.y > -5;
+    };
+    const W = { ...k, scene, SEA, lit, dim, flat, soft, sky, stars, glow, moon, sea, glint, hemi, key, fill, isles, beats, isle, beat, gable, house, pine, leafy, lamp, blades, sheet, girl, guitar, rain, ripples, view, stop };
+    W.world = {
+      scene, view, count, at, set: mix,
+      tick(t, cam) { sky.position.set(cam.position.x, 0, cam.position.z); sea.position.set(cam.position.x, SEA, cam.position.z); glint.children.forEach(m => m.scale.x = .6 + .5 * Math.sin(t * .8 + m.userData.p)); beats.forEach(([i, f]) => { if (i < 0 || isles[i].visible) f(t); }); }
+    };
+    return W;
+};
+
+/* elma: fourteen small islands on a quiet sea, one per song, in the order of Elma's diary. */
+window.WORLDS = {
+  elma(k) {
+    const { T, V, M, add, G, box, cyl, ball, cone, tube, paint, petal, petalMat, rnd, mincho } = k;
+    const GAP = 30, at = i => V(i * GAP, i === 11 ? -17 : 0, Math.sin(i * 1.1) * 7);
+    const AIR = [
+      ['#dfe3cf', '#9cc3c9', '#5f97ae', '#7fabb3', '#fff3d6', 2.9, 0, [52, 13, 9, '#fff9e4']],
+      ['#f0c9a6', '#a98fa6', '#4d5f8c', '#7d7f9c', '#ffd9b0', 2.7, .25, [-46, 16, 9, '#ffe9c4']],
+      ['#c6dcd9', '#87b2be', '#45788f', '#6d9caa', '#f3f3e0', 2.7, 0, [40, 15, 7, '#fbf8e6']],
+      ['#7d6a94', '#43507f', '#18264a', '#3b4a72', '#d9d6f2', 2.3, .8, [34, 14, 6, '#fbf3d2']],
+      ['#6f93a4', '#3a627e', '#142f4b', '#38617a', '#dcebf0', 2.2, .5, [8, 14, 5.6, '#fbf8e4']],
+      ['#cfe0cf', '#79b0b9', '#3a7292', '#4e8c9d', '#fff2d2', 3, 0, [-60, 46, 8, '#fffbe8']],
+      ['#9db5a3', '#54807f', '#23474f', '#4d7776', '#eef0d8', 2.4, .1, [36, 12, 7, '#f6f3da']],
+      ['#d8cfc4', '#86a3b0', '#41627b', '#64879a', '#f6e8d6', 2.7, 0, [-32, 11, 7, '#fff3da']],
+      ['#a89a92', '#6d7480', '#3a4657', '#6a7079', '#f3dcc4', 2.5, 0, null],
+      ['#4f7f96', '#23536f', '#0b2743', '#1d4a66', '#cfe6ee', 2.2, .8, [10, 13, 5.4, '#f3f6e4']],
+      ['#c97f7d', '#6a527f', '#232c56', '#5a4c74', '#ffd0bd', 2.4, .7, [0, 2.5, 11, '#ffe7c8']],
+      ['#1d5b73', '#134a66', '#1f7d92', '#1d5b73', '#c4eef0', 2.2, 0, null],
+      ['#5b7f98', '#2d4f73', '#101f3e', '#36597a', '#e2e6f4', 2, .9, [-25, 11, 4.6, '#fbf6dc']],
+      ['#f0a37c', '#90668f', '#2f3667', '#a0707f', '#ffc79c', 2.6, .5, [-6, 3, 12, '#ffdfae']]
+    ];
+    const { scene, SEA, lit, dim, flat, soft, glow, isles, isle, beat, gable, house, pine, leafy, lamp, blades, sheet, girl, guitar, rain, ripples, stop, world } = KIT(k, { at, AIR, tune(f, p, w) { // the twelfth stop is under water
+      const wet = Math.max(0, 1 - Math.abs(f - 11) * 2.2); w.scene.fog.near = 13 - wet * 6; w.scene.fog.far = 62 - wet * 38; if (f >= 10 && f < 12) p.y = f > 10.6 && f < 11.4 ? -17 : 0;
+    } });
 
     /* ---------- the fourteen stops ---------- */
-    const view = [];
-    const stop = (i, look, dir, hx, hy) => { view[i] = { look, dir, hx, hy }; };
-
     { // 車窓: a train over the water
       const i = 0, g = isle(i, 0), tr = G(g); add(g, box(44, .16, 1.5), '#8b8478', [0, -.36, 0]); for (const z of [-.36, .36]) add(g, box(44, .06, .06), '#5a5f66', [0, -.2, z]); const sl = box(.16, .05, 1.1), S = []; for (let n = 0; n < 60; n++) S.push(soft(add(g, sl, '#6a5748', [0, -.25, 0])));
       for (const x of [-5.5, 0, 5.5]) { const c = G(tr, [x, .1, 0]); add(c, box(5.2, .62, 1.16), '#7c3b46', [0, .33, 0]); add(c, box(5.2, .72, 1.12), '#efe6d2', [0, 1, 0]); add(c, box(5.3, .12, 1.22), '#49545f', [0, 1.42, 0]); add(c, box(5, .1, .8), '#5a6671', [0, 1.52, 0]); add(c, box(5.2, .04, 1.18), '#e2b95d', [0, .62, 0]); for (let n = 0; n < 6; n++) { const X = -2.15 + n * .86; soft(add(c, box(.62, .48, .02), lit, [X, 1, .565])); if ((n + x) % 2 === 0) soft(add(c, ball(.11, 10), '#5d4a4c', [X - .08, .92, .57], [0, 0, 0], [1, 1.1, .12])); if ((n + x) % 2 === 0) soft(add(c, box(.24, .12, .02), '#5d4a4c', [X - .08, .8, .578])); } for (const X of [-1.8, -1.2, 1.2, 1.8]) for (const z of [-.42, .42]) add(c, cyl(.17, .17, .08, 16), '#363c44', [X, -.12, z], [Math.PI / 2, 0, 0]); if (x) add(tr, box(.32, .9, .7), '#363c44', [x / 2, .85, 0]); }
@@ -187,19 +207,6 @@ window.WORLDS = {
 
     // small lights on the water, leading from each island to the next
     for (let i = 0; i < 13; i++) for (let n = 1; n < 6; n++) { const a = at(i), b = at(i + 1), q = (n + .25) / 6.5; if (i > 9 && i < 12) continue; const m = G(scene, [a.x + (b.x - a.x) * q, SEA, a.z + (b.z - a.z) * q + 1.5 * Math.sin(n * 1.7)]); soft(add(m, cyl(.11, .11, .2, 10), lit, [0, .12, 0])); soft(add(m, new T.CircleGeometry(.6, 20), new T.MeshBasicMaterial({ map: glow, transparent: true, opacity: .55, depthWrite: false }), [0, .02, 0], [-Math.PI / 2, 0, 0])); m.userData.near = i + q; isles.push(m); }
-
-    let cur = { v: 0 };
-    const mix = f => { // f may lie between two stops while the camera is moving
-      const i = Math.max(0, Math.min(12, Math.floor(f))), q = Math.min(1, Math.max(0, f - i)), A = AIR[i], B = AIR[i + 1], L = (n, o) => o.copy(A[n]).lerp(B[n], q), N = n => A[n] + (B[n] - A[n]) * q;
-      L(0, u.a.value); L(1, u.b.value); L(2, u.c.value); L(0, scene.fog.color); L(3, sea.material.color); L(4, key.color); key.intensity = N(5); stars.material.opacity = N(6); stars.visible = N(6) > .01;
-      const ma = A[7], mb = B[7], m = ma && mb ? 1 : ma ? 1 - q : mb ? q : 0, a = ma || mb, b = mb || ma; moon.visible = m > .01; if (a) { moon.position.set(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, -190); moon.scale.setScalar(a[2] + (b[2] - a[2]) * q); disc.material.color.copy(a[3]).lerp(b[3], q); disc.material.opacity = halo.material.opacity = m; }
-      const wet = Math.max(0, 1 - Math.abs(f - 11) * 2.2); scene.fog.near = 13 - wet * 6; scene.fog.far = 62 - wet * 38;
-      isles.forEach((g, n) => g.visible = n < 14 ? Math.abs(n - f) < 1.15 : Math.abs(g.userData.near - f) < 1.3);
-      const p = at(i).lerp(at(i + 1), q); if (i === 10 || i === 11) p.y = f > 10.6 && f < 11.4 ? -17 : 0; key.target.position.copy(p); key.position.copy(p).add(V(4.5, 9, 6.5)); fill.target.position.copy(p); fill.position.copy(p).add(V(-6, 4, 5)); glint.position.set(p.x, 0, p.z - 1.5); glint.visible = p.y > -5;
-    };
-    return {
-      scene, view, count: 14, at, set(f) { cur.v = f; mix(f); },
-      tick(t, cam) { sky.position.set(cam.position.x, 0, cam.position.z); sea.position.set(cam.position.x, SEA, cam.position.z); glint.children.forEach(m => m.scale.x = .6 + .5 * Math.sin(t * .8 + m.userData.p)); beats.forEach(([i, f]) => { if (isles[i].visible) f(t); }); }
-    };
+    return world;
   }
 };

@@ -514,7 +514,7 @@ window.Desk = (() => {
 
   /* ---------- worlds ---------- */
   let realm = null, wv = 0, stop = 0; const made = {};
-  const enter = id => made[id] ??= WORLDS[id]({ T, V, M, add, G, box, cyl, ball, cone, tube, paint, petal, petalMat, rnd, mincho, still });
+  const enter = id => made[id] ??= WORLDS[id]({ T, V, M, add, G, box, cyl, ball, cone, tube, paint, petal, petalMat, rnd, mincho, still, cattleya });
 
   /* ---------- camera ---------- */
   function target() {
@@ -530,7 +530,7 @@ else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15
   }
   let fly = null;
   function move(ms = 1500) {
-    if (!ready) return; const a = { pos: cur.pos.clone(), look: cur.look.clone(), sx: cur.sx, sy: cur.sy }, b = target(), f0 = wv, f1 = stop, w = realm, sky = view === 'sky', lift = w && f0 !== f1 ? 1.4 : .25; if (fly) fly.dead = true;
+    if (!ready) return; const a = { pos: cur.pos.clone(), look: cur.look.clone(), sx: cur.sx, sy: cur.sy }, b = target(), f0 = wv, f1 = stop, w = realm, sky = view === 'sky', lift = w && f0 !== f1 ? made[w].lift ?? 1.4 : .25; if (fly) fly.dead = true;
     fly = anim(ms, t => { const k = ease(t); cur.pos.lerpVectors(a.pos, b.pos, k); cur.pos.y += Math.sin(k * Math.PI) * lift; if (w) { wv = f0 + (f1 - f0) * k; made[w].set(wv); } cur.look.lerpVectors(a.look, b.look, k); cur.sx = a.sx + (b.sx - a.sx) * k; cur.sy = a.sy + (b.sy - a.sy) * k; }, () => { if (CH.g && !sky && view !== 'sky') CH.g.visible = false; });
   }
   function go(v, o = {}) {
