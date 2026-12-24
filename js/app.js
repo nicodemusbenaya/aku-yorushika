@@ -7,16 +7,19 @@
   const watch = id => 'https://www.youtube.com/watch?v=' + id;
   const listen = id => 'https://open.spotify.com/track/' + id;
   const video = (o, label) => {
+    if (o.apple && !o.video) { const [al, tr] = o.apple, u = `https://music.apple.com/jp/album/${al}?i=${tr}`; return EMBED ? `<button class="video" type="button" data-apple="${al}?i=${tr}" data-title="${esc(o.jp)}">Open the song player</button><p class="note"><a href="${u}" target="_blank" rel="noopener">Open in Apple Music</a>. Without a subscription you hear a short preview.</p>` : `<p><a class="video" href="${u}" target="_blank" rel="noopener">Play the song on Apple Music</a></p><p class="note">Without a subscription you hear a short preview.</p>`; }
+    if (!o.video && !o.spotify) return '';
     if (o.spotify) return (EMBED ? `<button class="video" type="button" data-spotify="${o.spotify}" data-title="${esc(o.jp)}">Open the song player</button>` : '') + `<p class="note">${EMBED ? '' : `<a class="video" href="${listen(o.spotify)}" target="_blank" rel="noopener">Play the song on Spotify</a></p><p class="note">`}${EMBED ? `<a href="${listen(o.spotify)}" target="_blank" rel="noopener">Open in Spotify</a>. ` : ''}Without signing in to Spotify, you may only hear a short preview.</p>`;
     const a = `<a class="video" href="${watch(o.video)}" target="_blank" rel="noopener">${esc(label)}</a>`;
     return (EMBED ? `<button class="video" type="button" data-play="${o.video}" data-title="${esc(o.jp)}">${esc(label.replace(' on YouTube', ''))}</button><p class="note"><a href="${watch(o.video)}" target="_blank" rel="noopener">Watch on YouTube</a></p>` : a) + (o.videoNote ? `<p class="note">${esc(o.videoNote)}</p>` : '');
   };
   const frame = (src, title) => { const f = document.createElement('iframe'); f.src = src; f.title = title; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin'; return f; };
   // For songs with no confirmed source: one quoted line, then what the song says, retold.
-  const essence = o => `${o.line ? `<blockquote><p lang="ja">${esc(o.line)}</p><p>${esc(o.lineEn)}</p></blockquote>` : ''}<p>${esc(o.essence)}</p>${o.line ? `<p class="note">One line of the lyric, words by n-buna, translated for this site. The rest is a summary in new words${o.lyrics ? `: <a href="${o.lyrics}" target="_blank" rel="noopener">read the full lyrics</a>` : ''}.</p>` : ''}`;
+  const essence = o => `${o.line ? `<blockquote><p lang="ja">${esc(o.line)}</p><p>${esc(o.lineEn)}</p></blockquote>` : ''}<p>${esc(o.essence)}</p>${o.line ? `<p class="note">One line of the lyric, words by n-buna, translated for this site. The rest is a summary in new words${o.lyrics ? `: <a href="${o.lyrics}" target="_blank" rel="noopener">read the full lyrics</a>` : ''}.</p>` : o.lyrics ? `<p class="note">A summary in new words: <a href="${o.lyrics}" target="_blank" rel="noopener">read the full lyrics</a>.</p>` : ''}`;
   const words = o => o.words ? `<h3>Notes on the song</h3><div class="words">${esc(o.words)}</div>` : '';
   const turn = (list, i, pre) => `<nav class="turn" aria-label="Turn"><a href="#${pre}${list[(i + list.length - 1) % list.length].id}">Previous</a><span>${i + 1} of ${list.length}</span><a href="#${pre}${list[(i + 1) % list.length].id}">Next</a></nav>`;
   const back = (to, t) => `<a class="back" href="#${to}">${t}</a>`;
+  const link = id => ({ book: 'book', sky: 'sky', 'letter-box': 'letters', 'elma-diary': 'elma' })[id] || 'shelf-' + id;
   const row = (href, o, r) => `<li><a href="#${href}"><b lang="ja">${esc(o.jp)}</b><small>${esc(r)}</small></a></li>`;
 
   const lrows = () => S.letters.map(l => `<li><a href="#letter-${l.id}" data-l="${l.id}"><b>${l.date} <span lang="ja">${l.jp === l.date ? '' : esc(l.jp)}</span></b><small>${esc(l.place)}</small></a></li>`).join('');
@@ -36,15 +39,26 @@
   };
   const mark = l => `<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55"/><circle cx="60" cy="60" r="39"/><path d="M22 50H98M22 71H98"/><text x="60" y="67" class="d">${l.date}</text><text x="60" y="42">エルマへ</text></svg>`;
 
+  // The sky. A release is one constellation, and a song is one star in it.
+  const rel = id => { const r = S.sky.releases.find(q => q.id === id), t = S.things.find(q => q.id === id), n = S.sky.names[id]; return r && { ...r, jp: n ? '' : t.jp, name: n ? n[0] : t.jp, en: n ? n[1] : t.en, kind: n ? '' : t.kind + ', ' + t.date }; };
+  const starLink = (r, i) => r.pages[i] || `star-${r.id}-${i + 1}`;
+  const starRows = r => `<ul class="songs">${r.songs.map((q, i) => `<li><a href="#${starLink(r, i)}" data-s="${i}"${r.pages[i] ? ' class="full"' : ''}><b lang="ja">${esc(q[0])}</b><small>${q[1] === q[0] ? '' : esc(q[1])}</small></a></li>`).join('')}</ul>`;
+  const count = S.sky.releases.reduce((n, r) => n + r.songs.length, 0);
+  const elmaRows = () => S.elma.map(o => row('elma-' + o.id, o, o.date + (o.date === 'No date' ? '' : ', ' + o.place))).join('');
+
   const pages = {
+    sky: () => `${back('desk', 'Back to the desk')}<h2>The sky</h2><p>One star for each of ${count} songs.</p>${S.sky.releases.map(r => rel(r.id)).map(r => `<h3><a href="#sky-${r.id}" lang="ja">${esc(r.name)}</a></h3>${starRows(r)}`).join('')}`,
+    constellation: r => { const L = S.sky.releases, i = L.findIndex(q => q.id === r.id), t = !S.sky.names[r.id] || r.id === 'radio'; return `${back('sky', 'The whole sky')}<h2${r.jp ? ' lang="ja"' : ''}>${esc(r.name)}</h2><p>${esc(r.en)}</p>${r.kind ? `<p>${esc(r.kind)}</p>` : ''}${t ? `<p><a class="back in" href="#${link(r.id)}">Find it on the desk</a></p>` : ''}<p class="note">Songs with a pink star have a page of their own. The others have a player for now.${r.id === 'radio' ? ' English titles here are this site’s own.' : ''}</p>${starRows(r)}${turn(L, i, 'sky-')}`; },
+    star: (r, i) => { const [jp, en, al, tr, more] = r.songs[i], o = S.loose.find(q => r.id === 'letter-box' && q.jp === jp), n = r.songs.length; return `${back('sky-' + r.id, 'Its constellation')}<h2 lang="ja">${esc(jp)}</h2>${en === jp ? '' : `<p>${esc(en)}</p>`}<p>${r.jp ? `Song ${i + 1} of ${n} on ${ja(r.jp)}, ${esc(r.kind.split(', ').pop())}` : esc(more || '')}</p>${r.jp && more ? `<p>${esc(more)}.</p>` : ''}${o ? `<h3>What the song says</h3>${essence(o)}` : ''}${video(o || { jp, apple: [al, tr] }, 'Play the song on YouTube')}<nav class="turn" aria-label="Turn"><a href="#${starLink(r, (i + n - 1) % n)}">Previous</a><span>${i + 1} of ${n}</span><a href="#${starLink(r, (i + 1) % n)}">Next</a></nav>`; },
+    elma: (o, i) => `${back('desk', 'Close the diary')}<h2 lang="ja">${esc(o.jp)}</h2><p>${esc(o.en)}</p><h3>${o.date === 'No date' ? 'After the diary' : o.date}</h3><p class="by">${esc(o.place)}</p><p class="hand">${esc(o.told)}</p>${o.answers ? `<p>It answers Amy’s song <a href="#${o.answers[1] ? 'letter-' + o.answers[1] : 'star-letter-box-' + (S.sky.releases[2].songs.findIndex(q => q[0] === o.answers[0]) + 1)}">${ja(o.answers[0])}</a>.</p>` : ''}<h3>What the song says</h3>${essence(o)}${video(o, 'Play the official video')}${turn(S.elma, i, 'elma-')}<details><summary>All fourteen songs</summary><ul>${elmaRows()}</ul></details><p class="note">The diary came with the first edition of ${ja('エルマ')}. It is retold here in new words, from listeners’ write-ups of it, which also worked out some of the dates: ${S.elmaSources.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('; ')}.</p>`,
     letters: () => `${back('desk', 'Back to the desk')}<h2>Letters</h2><p>Amy, who has given up music, writes to Elma while travelling through Sweden. Pick an envelope to open it, or follow the route.</p>${map()}<ul>${lrows()}</ul><h3>Songs without a letter</h3><p class="note">Three more songs came in the box. No source found so far ties them to a letter of their own.</p><ul>${S.loose.map(o => `<li><a href="${o.spotify ? listen(o.spotify) : watch(o.video)}" target="_blank" rel="noopener"><b lang="ja">${esc(o.jp)}</b><small>${esc(o.en)}, on ${o.spotify ? 'Spotify' : 'YouTube'}</small></a><details><summary>What the song says</summary>${essence(o)}</details></li>`).join('')}</ul>${about}`,
     letter: (l, i) => `${back('letters', 'Back to the box')}${mark(l)}<h2>${l.date}</h2><p>${esc(l.place)}</p>${l.quote ? `<blockquote><p lang="ja">${esc(l.quote)}</p><p>${esc(l.quoteEn)}</p></blockquote><p class="note">From Amy’s letter, words by n-buna. English translation made for this site.</p>` : ''}<details${innerWidth < 760 || !has3d ? ' open' : ''}><summary>The letter, retold</summary><p class="hand" style="color:${Desk.ink(i)}">${esc(l.retold)}</p></details><h3>Its song: ${ja(l.jp)}</h3><p class="by">${esc(l.en === 'instrumental' ? 'Instrumental' : l.en)}</p><p>${esc(l.match)}</p>${l.essence ? `<h3>What the song says</h3>${essence(l)}` : ''}${video(l, 'Play the song on YouTube')}${turn(S.letters, i, 'letter-')}`,
     book: (b, i) => `${back('desk', 'Back to the desk')}<h2 lang="ja">${esc(b.jp)}</h2><p>${b.en === b.jp ? 'From ' + ja('幻燈') : esc(b.en) + ', from ' + ja('幻燈')}</p>${b.sure ? `<h3>${esc(b.work)}</h3><p class="by">${esc(b.by)}</p><p>${esc(b.about)}</p><p class="note"><a href="${S.source}" target="_blank" rel="noopener">Shinchosha</a>, which published the Yorushika edition of the book, names it as this song’s motif.</p>` : `<h3>What the song says</h3>${essence(b)}`}${video(b, b.videoLabel || 'Play the official video')}${words(b)}${turn(S.book, i, 'book-')}`,
-    thing: (o, i) => `${back('desk', 'Back to the desk')}<h2 lang="ja">${esc(o.jp)}</h2><p>${esc(o.en)}</p><p>${esc(o.kind)}, ${esc(o.date)}</p><p>${esc(o.about)}</p>${o.to ? `<p><a class="back" style="position:static" href="#${o.to === 'box' ? 'letters' : 'book'}">${o.to === 'box' ? 'Open the letter box' : 'Open the picture book'}</a></p>` : ''}${video(o, 'Play the official trailer')}${turn(S.things, i, 'shelf-')}`,
-    contents: () => `<h2>Contents</h2><h3>Letter box</h3><ul>${lrows()}</ul><h3>Picture book</h3><ul>${S.book.map(b => row('book-' + b.id, b, b.work || 'In its own words')).join('')}</ul><h3>Albums and EPs</h3><ul>${S.things.map(o => row('shelf-' + o.id, o, o.kind + ', ' + o.date.slice(-4))).join('')}</ul><p class="note">Unofficial fan site. All music and videos belong to Yorushika and their labels, and play from their official YouTube and Spotify pages. The background music is an original piano piece made for this site, using the Salamander Grand Piano samples by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). The 3D artwork here is original, and the oil lantern is modelled after Katō Ryū’s cover painting for ${ja('幻燈')}. The tab icon is not this site’s own drawing.</p><p class="note"><a href="https://yorushika.com/" target="_blank" rel="noopener">Yorushika’s official site</a></p>`
+    thing: (o, i) => `${back('desk', 'Back to the desk')}<h2 lang="ja">${esc(o.jp)}</h2><p>${esc(o.en)}</p>${o.kind ? `<p>${esc(o.kind)}, ${esc(o.date)}</p>` : ''}<p>${esc(o.about)}</p><p class="go">${{ box: '<a class="back in" href="#letters">Open the letter box</a>', book: '<a class="back in" href="#book">Open the picture book</a>', elma: '<a class="back in" href="#elma">Open the diary</a>' }[o.to] || ''}<a class="back in" href="#sky-${o.id}">See its songs in the sky</a></p>${o.loose ? starRows(rel(o.id)) : ''}${video(o, 'Play the official trailer')}${turn(S.things, i, 'shelf-')}`,
+    contents: () => `<h2>Contents</h2><ul><li><a href="#sky"><b>The sky</b><small>${count} songs</small></a></li></ul><h3>Letter box</h3><ul>${lrows()}</ul><h3>Picture book</h3><ul>${S.book.map(b => row('book-' + b.id, b, b.work || 'In its own words')).join('')}</ul><h3>Elma’s diary</h3><ul>${elmaRows()}</ul><h3>Albums and EPs</h3><ul>${S.things.filter(o => !o.loose).map(o => row('shelf-' + o.id, o, o.kind + ', ' + o.date.slice(-4))).join('')}</ul><h3>Outside the albums</h3><ul><li><a href="#shelf-radio"><b>The radio</b><small>Tribute covers and guest songs</small></a></li></ul><p class="note">Unofficial fan site. All music and videos belong to Yorushika and their labels, and play from their official YouTube, Spotify and Apple Music pages. The background music is an original piano piece made for this site, using the Salamander Grand Piano samples by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>). The 3D artwork here is original, and the oil lantern is modelled after Katō Ryū’s cover painting for ${ja('幻燈')}. The tab icon is not this site’s own drawing.</p><p class="note"><a href="https://yorushika.com/" target="_blank" rel="noopener">Yorushika’s official site</a></p>`
   };
 
-  let has3d = false, shown = '', last = '', page = 0; // page: where the picture book was left open
+  let has3d = false, shown = '', last = '', page = 0, day = 0; // page and day: where the picture book and the diary were left open
   const inset = open => !open ? { right: 0, bottom: 0 } : innerWidth < 760 ? { right: 0, bottom: innerHeight * .52 } : { right: panel.offsetWidth || Math.min(430, innerWidth * .42), bottom: 0 };
   function show(html, cls = '') {
     const was = !panel.hidden; panel.hidden = !html; panel.className = cls; document.body.classList.toggle('away', !!html);
@@ -52,15 +66,40 @@
   }
   function route() {
     let h = location.hash.slice(1) || 'desk', m, i; if (h === 'desk' && !has3d) h = 'contents'; if (h === last) return;
-    let html = '', cls = '', view = 'home', letter = -1;
+    let html = '', cls = '', view = 'home', letter = -1, o = {};
     if (h === 'contents') html = pages.contents();
     else if (h === 'letters') { html = pages.letters(); view = 'box'; }
     else if ((m = h.match(/^letter-(.+)/)) && (i = S.letters.findIndex(l => l.id === m[1])) >= 0) { html = pages.letter(S.letters[i], i); cls = 'letter'; view = 'box'; letter = i; }
     else if (h === 'book' || (m = h.match(/^book-(.+)/))) { i = m ? Math.max(0, S.book.findIndex(b => b.id === m[1])) : page; page = i; html = pages.book(S.book[i], i); view = 'book'; Desk.setSpread(i); }
+    else if (h === 'sky') { view = 'sky'; if (!has3d) html = pages.sky(); }
+    else if ((m = h.match(/^sky-(.+)/)) && (i = rel(m[1]))) { html = pages.constellation(i); view = 'sky'; o = { sky: m[1] }; }
+    else if ((m = h.match(/^star-(.+)-(\d+)$/)) && (i = rel(m[1])) && i.songs[m[2] - 1]) { html = pages.star(i, m[2] - 1); view = 'sky'; o = { sky: m[1], star: m[2] - 1 }; }
+    else if (h === 'elma' || (m = h.match(/^elma-(.+)/))) { i = m ? Math.max(0, S.elma.findIndex(q => q.id === m[1])) : day; day = i; html = pages.elma(S.elma[i], i); view = 'world'; o = { world: 'elma', stop: i }; }
     else if ((m = h.match(/^shelf-(.+)/)) && (i = S.things.findIndex(o => o.id === m[1])) >= 0) { html = pages.thing(S.things[i], i); view = S.things[i].id; }
     show(html, cls); menu.textContent = h === 'contents' ? 'Close' : 'Contents'; menu.setAttribute('aria-expanded', h === 'contents'); menu.hidden = !has3d && h === 'contents';
-    Desk.go(view, { letter, inset: inset(!!html) }); last = h;
+    document.body.classList.toggle('sky', h === 'sky' && has3d); if (view !== 'sky' || o.sky !== drawn) draw(view === 'sky' ? o.sky || '' : null); mark1(o.star ?? -1);
+    Desk.go(view, { letter, inset: inset(!!html), ...o }); last = h;
   }
+  // Labels on the stars: the names of the constellations, or the songs of the one being looked at.
+  const stars = $('stars'); let drawn = null, spots = [];
+  // A song's name goes to the outer side of its star, or above or below it where a line runs along that side.
+  function side(id, i) {
+    const [P, L] = S.sky.shapes[id], [x, y] = P[i], out = x < 0 ? -1 : 1;
+    const busy = L.some(q => q.includes(i) && (([a, b]) => Math.abs(b) < Math.abs(a) * .45 && a * out > 0)(P[q[0] === i ? q[1] : q[0]].map((v, n) => v - [x, y][n])));
+    const above = P.some(([a, b]) => Math.abs(a - x) < .2 && b > y && b - y < .35);
+    return busy ? (y > 0 && !above ? 'up' : 'down') + (i % 2 ? ' far' : '') : out < 0 ? 'left' : '';
+  }
+  function draw(id) {
+    drawn = id === null ? null : id || undefined; spots = [];
+    if (id === null) { stars.innerHTML = ''; stars.className = ''; return; }
+    stars.className = id ? 'near' : 'all';
+    stars.innerHTML = id ? rel(id).songs.map((q, i) => `<a href="#${starLink(rel(id), i)}" data-s="${i}" class="${side(id, i)}${rel(id).pages[i] ? ' full' : ''}"><span lang="ja">${esc(q[0])}</span></a>`).join('') : S.sky.releases.map(r => rel(r.id)).map(r => `<a href="#sky-${r.id}"><span${r.jp ? ' lang="ja"' : ''}>${esc(r.name)}</span></a>`).join('');
+    spots = [...stars.children].map((a, i) => [a, id || S.sky.releases[i].id, id ? i : -1]);
+  }
+  const mark1 = i => { stars.querySelectorAll('a').forEach((a, n) => a.classList.toggle('on', drawn !== undefined && n === i)); };
+  const placeStars = () => { for (const [a, id, i] of spots) { const p = Desk.star(id, i); a.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; a.classList.toggle('off', p.off); } };
+  const point = e => { const a = e.target.closest && e.target.closest('[data-s]'); if (drawn === undefined || drawn === null) return; const m = last.match(/^star-.+-(\d+)$/), i = a ? +a.dataset.s : m ? m[1] - 1 : -1; mark1(i); Desk.pickStar(i); };
+  for (const p of [panel, stars]) { p.addEventListener('pointerover', point); p.addEventListener('focusin', point); p.addEventListener('pointerleave', point); }
   const to = h => { location.hash = h; route(); };
   // Pointing at a letter in the list or on the map lifts its envelope.
   const lift = e => { const a = e.target.closest && e.target.closest('[data-l]'); Desk.hover(a ? S.letters.findIndex(l => l.id === a.dataset.l) : -1); };
@@ -78,23 +117,23 @@
     on ? play() : song.pause();
   }
   setMusic(want); button.onclick = () => setMusic(!want, true);
-  const nudge = e => { if (want && song.paused && !e.target.closest?.('#music,[data-play],[data-spotify],[target=_blank]')) play(); };
+  const nudge = e => { if (want && song.paused && !e.target.closest?.('#music,[data-play],[data-spotify],[data-apple],[target=_blank]')) play(); };
   for (const t of ['pointerup', 'keydown']) addEventListener(t, nudge);
-  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) { setMusic(false); b.replaceWith(frame('https://www.youtube-nocookie.com/embed/' + b.dataset.play + '?autoplay=1', b.dataset.title)); } const s = e.target.closest('[data-spotify]'); if (s) { setMusic(false); const f = frame('https://open.spotify.com/embed/track/' + s.dataset.spotify, s.dataset.title); f.className = 'spotify'; s.replaceWith(f); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) { setMusic(false); b.replaceWith(frame('https://www.youtube-nocookie.com/embed/' + b.dataset.play + '?autoplay=1', b.dataset.title)); } const s = e.target.closest('[data-spotify]'); if (s) { setMusic(false); const f = frame('https://open.spotify.com/embed/track/' + s.dataset.spotify, s.dataset.title); f.className = 'spotify'; s.replaceWith(f); } const m = e.target.closest('[data-apple]'); if (m) { setMusic(false); const f = frame('https://embed.music.apple.com/jp/album/' + m.dataset.apple, m.dataset.title); f.className = 'apple'; m.replaceWith(f); } });
   menu.onclick = () => to(location.hash === '#contents' ? 'desk' : 'contents');
   addEventListener('hashchange', route);
   addEventListener('resize', () => Desk.ok && Desk.setInset(inset(!panel.hidden)));
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape' && !panel.hidden) to(/^letter-/.test(last) ? 'letters' : 'desk');
+    if (e.key === 'Escape' && last !== 'desk') { const m = last.match(/^star-(.+)-\d+$/); to(/^letter-/.test(last) ? 'letters' : m ? 'sky-' + m[1] : /^sky-/.test(last) ? 'sky' : 'desk'); }
     const n = panel.querySelectorAll('.turn a'); if (!panel.hidden && n.length && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) to(n[e.key === 'ArrowRight' ? 1 : 0].hash.slice(1));
   });
 
-  const all = [...S.things, { id: 'book', jp: '幻燈', en: 'Picture book' }];
-  const link = id => id === 'book' ? 'book' : id === 'letter-box' ? 'letters' : 'shelf-' + id;
-  pins.innerHTML = all.map(o => `<a href="#${link(o.id)}" data-id="${o.id}"><span>${o.id === 'letter-box' ? 'Letter box' : o.id === 'book' ? 'Picture book' : ja(o.jp)}</span></a>`).join('');
+  const all = [...S.things, { id: 'book', jp: '幻燈', en: 'Picture book' }, { id: 'sky' }];
+  const label = { 'letter-box': 'Letter box', book: 'Picture book', 'elma-diary': 'Elma’s diary', radio: 'Radio', sky: 'The sky: every song' };
+  pins.innerHTML = all.map(o => `<a href="#${link(o.id)}" data-id="${o.id}"><span>${label[o.id] || ja(o.jp)}</span></a>`).join('');
   const pin = [...pins.children];
-  const place = () => { if (panel.hidden) for (const a of pin) { const p = Desk.anchor(a.dataset.id); a.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; } };
+  const place = () => { if (panel.hidden) for (const a of pin) { const p = Desk.anchor(a.dataset.id); a.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; } placeStars(); };
 
   let down = null;
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -112,6 +151,6 @@
     has3d = Desk.init(canvas, place); document.body.classList.toggle('flat', !has3d); route(); $('wait').classList.add('gone');
   };
   // Wait briefly for the lettering, because it is painted onto the envelopes and pages.
-  const jp = S.letters.concat(S.book, S.loose).map(o => o.jp).join('') + 'エルマ月光ソナタ';
+  const jp = S.letters.concat(S.book, S.loose, S.elma).map(o => o.jp).join('') + 'エルマ月光ソナタ';
   Promise.race([Promise.all([document.fonts.load('600 40px "Shippori Mincho"', jp), document.fonts.load('500 24px "Shippori Mincho"', 'Abc'), document.fonts.load('400 40px "Klee One"', 'Abc’')]).catch(() => { }), new Promise(r => setTimeout(r, 3500))]).then(start);
 }

@@ -74,7 +74,7 @@ window.Desk = (() => {
     moon = new T.Group(); scene.add(moon);
     const glow = paint(256, 256, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 30, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(240,246,226,.75)'); g.addColorStop(.35, 'rgba(200,226,220,.25)'); g.addColorStop(1, 'rgba(160,205,210,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
     const halo = new T.Mesh(new T.PlaneGeometry(62, 62), new T.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, fog: false })); halo.position.z = -1; moon.add(halo);
-    moon.add(new T.Mesh(new T.CircleGeometry(10, 72), new T.MeshBasicMaterial({ map: face, fog: false })));
+    const disc = new T.Mesh(new T.CircleGeometry(10, 72), new T.MeshBasicMaterial({ map: face, fog: false })); disc.userData.id = 'sky'; pick.sky = disc; moon.add(disc);
 
     const sea = new T.Mesh(new T.PlaneGeometry(400, 170), new T.MeshBasicMaterial({ color: '#2f6379' })); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -5, -100); scene.add(sea);
     const glint = new T.Group(); scene.add(glint); world.glint = glint;
@@ -126,9 +126,10 @@ window.Desk = (() => {
   /* ---------- one object for every release ---------- */
   const spots = {
     'summer-grass': [-.95, 0, -1.02], 'loser-dog': [-3.5, 0, -.75], 'letter-box': [-2.25, 0, .4], 'elma-diary': [3.35, 0, .85],
-    cassette: [2.2, 0, 1.12], 'cherry-branch': [3.45, 0, -.85], 'magic-lantern': [2.05, 0, -.72], 'second-person': [-3.65, 0, 1.12]
+    cassette: [2.2, 0, 1.12], 'cherry-branch': [3.45, 0, -.85], 'magic-lantern': [2.05, 0, -.72], 'second-person': [-3.65, 0, 1.12],
+    radio: [1.22, 0, -1.3]
   };
-  const heights = { 'summer-grass': 2.05, 'loser-dog': 1.15, 'letter-box': 1.1, 'elma-diary': .4, cassette: .62, 'cherry-branch': 1.55, 'magic-lantern': 1.7, 'second-person': .45 };
+  const heights = { 'summer-grass': 2.05, 'loser-dog': 1.15, 'letter-box': 1.1, 'elma-diary': .4, cassette: .62, 'cherry-branch': 1.55, 'magic-lantern': 1.7, 'second-person': .45, radio: .78 };
   const things = {};
   function objects() {
     for (const k in spots) { things[k] = G(scene, spots[k]); things[k].userData.id = k; pick[k] = things[k]; }
@@ -142,6 +143,14 @@ window.Desk = (() => {
       cattleya(g, [.03, 1.55, .17], .46, -.12, .1); cattleya(g, [-.38, 1.16, .24], .33, -.05, -.35);
       const leaf = petal(1, .07, { curl: .35, cup: .02, a: '#4f8b66', b: '#93bd7c' }), lm = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .8 });
       for (let i = 0; i < 17; i++) { const a = i * 2.4; add(g, leaf, lm, [Math.cos(a) * .1, .12, Math.sin(a) * .1 - .05], [.12 + rnd() * .3, Math.PI - a * 1.7, 0], [1, 1 + rnd() * .75, 1]); }
+    }
+    { // everything outside the albums: an old radio
+      const g = things.radio; g.rotation.y = -.12; g.scale.setScalar(.92); const w = M('#8c4f3d', { smooth: 1, roughness: .5 }), br = M('#d9bd7c', { metalness: .3, roughness: .4 }), F = [Math.PI / 2, 0, 0];
+      add(g, box(1.02, .56, .34), w, [0, .33, 0]); add(g, cyl(.17, .17, 1.02, 24), w, [0, .56, 0], [0, 0, Math.PI / 2]); for (const x of [-.4, .4]) add(g, box(.12, .06, .3), '#4a332c', [x, .03, 0]);
+      add(g, box(.92, .48, .02), '#e9dfc8', [0, .34, .172]); add(g, cyl(.19, .19, .02, 32), '#8d7358', [-.24, .34, .185], F); for (let i = 0; i < 6; i++) add(g, box(.34 - Math.abs(i - 2.5) * .035, .012, .012), '#5c4636', [-.24, .22 + i * .048, .2]);
+      add(g, new T.PlaneGeometry(.4, .17), new T.MeshBasicMaterial({ map: paint(256, 108, (c, W, H) => { c.fillStyle = '#ffdf9e'; c.fillRect(0, 0, W, H); c.strokeStyle = '#6b4636'; c.lineWidth = 3; for (let i = 0; i < 21; i++) { c.beginPath(); c.moveTo(18 + i * 11, 60); c.lineTo(18 + i * 11, i % 5 ? 74 : 86); c.stroke(); } c.fillStyle = '#6b4636'; c.font = `600 24px ${mincho}`; c.fillText('88   95   104', 34, 44); }) }), [.2, .45, .184]);
+      const nd = add(g, box(.01, .15, .008), '#c23f52', [.2, .45, .19]); for (const x of [.09, .31]) add(g, cyl(.055, .06, .06, 20), br, [x, .22, .2], F); ticks.push(t => { nd.position.x = .2 + Math.sin(t * .35) * .13 + Math.sin(t * 1.9) * .006; });
+      add(g, cyl(.008, .01, .5, 6), br, [.36, .9, -.06], [0, 0, -.55]); add(g, ball(.02, 8), br, [.49, 1.11, -.06]);
     }
     { // 2018: the dog that lost, with its microphone
       const g = things['loser-dog']; g.rotation.y = .35; const c = M('#e9e3d6', { smooth: 1, roughness: .35 }), d = M('#8c6f63', { smooth: 1, roughness: .4 });
@@ -472,10 +481,39 @@ window.Desk = (() => {
     }
   };
 
+  /* ---------- the sky: one star for every song ----------
+     The chart stands high above the sea. Its layout is worked out again for every screen shape, so all ten constellations always fit. */
+  const CH = { c: V(0, 118, -150), D: 178, at: {}, cell: 1, half: [80, 50] };
+  function chart() {
+    const g = CH.g = G(scene), n = V(0, 4, 8).sub(CH.c).normalize(); CH.n = n; g.position.copy(CH.c); g.lookAt(CH.c.clone().add(n)); g.visible = false;
+    const dot = paint(64, 64, (c, w) => { const q = c.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.16, 'rgba(255,255,255,.95)'); q.addColorStop(.3, 'rgba(255,255,255,.28)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, w, w); });
+    for (const rel of S.sky.releases) {
+      const k = G(g), [P, L, X = []] = S.sky.shapes[rel.id]; const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([...L.map(([a, b]) => [P[a], P[b]]), ...X.flatMap(q => q.slice(1).map((e, i) => [q[i], e]))].flatMap(([a, b]) => [...a, 0, ...b, 0]), 3));
+      const line = new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#a9cdd8', transparent: true, opacity: .4, fog: false, depthWrite: false })); k.add(line);
+      const stars = P.map(([x, y], i) => { const has = rel.pages[i], m = new T.Sprite(new T.SpriteMaterial({ map: dot, color: has ? '#ffd9f0' : '#eef6f2', transparent: true, fog: false, depthWrite: false })); m.position.set(x, y, .01); m.userData = { b: has ? .3 : .2, p: i * 1.7 + x * 3 }; k.add(m); return m; });
+      CH.at[rel.id] = { k, stars, line, P };
+    }
+    ticks.push(t => { if (!g.visible) return; for (const id in CH.at) { const o = CH.at[id], me = CH.id === id, away = CH.id && !me; o.line.material.opacity = away ? .1 : me ? .55 : .38; o.stars.forEach((m, i) => { const on = me && CH.star === i; m.scale.setScalar(m.userData.b * (on ? 1.9 : 1) * (1 + .13 * Math.sin(t * 1.6 + m.userData.p))); m.material.opacity = away ? .25 : 1; }); } });
+  }
+  const ORDER = ['summer-grass', 'loser-dog', 'letter-box', 'elma-diary', 'cassette', 'cherry-branch', 'magic-lantern', 'second-person', 'singles', 'radio'];
+  function layChart() {
+    const wide = W > H * .9, cols = wide ? 5 : 2, rows = 10 / cols, th = Math.tan(cam.fov * Math.PI / 360), hy = CH.D * th, hx = hy * W / H; CH.half = [hx, hy];
+    const top = wide ? .8 : .8, bot = wide ? .84 : .86, cw = 2 * hx * .94 / cols, ch = hy * (top + bot) / rows, s = CH.cell = Math.min(cw * .36, ch * .345);
+    ORDER.forEach((id, i) => { const c = i % cols, r = Math.floor(i / cols); CH.at[id].k.position.set((c - (cols - 1) / 2) * cw, hy * top - (r + .44) * ch + (wide ? (c % 2 ? -.05 : .05) * ch : 0), 0); CH.at[id].k.scale.setScalar(s); });
+    CH.g.updateMatrixWorld(true);
+  }
+  const starAt = (id, i) => { const o = CH.at[id], p = i < 0 ? V(0, -1.3, 0) : V(o.P[i][0], o.P[i][1], 0); return o.k.localToWorld(p); };
+
+  /* ---------- worlds ---------- */
+  let realm = null, wv = 0, stop = 0; const made = {};
+  const enter = id => made[id] ??= WORLDS[id]({ T, V, M, add, G, box, cyl, ball, cone, tube, paint, petal, petalMat, rnd, mincho, still });
+
   /* ---------- camera ---------- */
   function target() {
     let t, d, hx, hy;
-    if (view === 'home') { t = V(0, 1.75, 0); d = V(0, .14, 1); hx = W > H ? 4.75 : 4.3; hy = 2.75; }
+    if (view === 'world') { const w = made[realm], v = w.view[stop]; t = w.at(stop).add(V(...v.look)); d = V(...v.dir); hx = v.hx; hy = v.hy; }
+    else if (view === 'sky') { if (CH.id) { t = CH.at[CH.id].k.getWorldPosition(V(0, 0, 0)); hx = hy = CH.cell * 1.32; hx *= W > 760 ? 1.3 : 1.05; } else { t = CH.c.clone(); [hx, hy] = CH.half; } d = CH.n.clone(); }
+    else if (view === 'home') { t = V(0, 1.75, 0); d = V(0, .14, 1); hx = W > H ? 4.75 : 4.3; hy = 2.75; }
     else if (view === 'book') { t = V(.32, .62, .6); d = V(0, .62, 1); hx = 1.42; hy = 1.12; }
 else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15, 1); hx = 1.24; hy = 1.34; } else { t = V(-2.03, 1.05, .6); d = V(0, .42, 1); hx = .93; hy = 1.1; } }
     else { const p = spots[view], h = heights[view]; t = V(p[0], h * .5, p[2]); d = V(p[0] > 2 ? -.25 : .15, .42, 1); hx = Math.max(.75, h * .55); hy = Math.max(.62, h * .66); if (view === 'magic-lantern') { t.y = .84; d = V(-.32, .27, 1); hx = .7; hy = 1; } }
@@ -484,24 +522,32 @@ else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15
   }
   let fly = null;
   function move(ms = 1500) {
-    if (!ready) return; const a = { pos: cur.pos.clone(), look: cur.look.clone(), sx: cur.sx, sy: cur.sy }, b = target(); if (fly) fly.dead = true;
-    fly = anim(ms, t => { const k = ease(t); cur.pos.lerpVectors(a.pos, b.pos, k); cur.pos.y += Math.sin(k * Math.PI) * .25; cur.look.lerpVectors(a.look, b.look, k); cur.sx = a.sx + (b.sx - a.sx) * k; cur.sy = a.sy + (b.sy - a.sy) * k; });
+    if (!ready) return; const a = { pos: cur.pos.clone(), look: cur.look.clone(), sx: cur.sx, sy: cur.sy }, b = target(), f0 = wv, f1 = stop, w = realm, sky = view === 'sky', lift = w && f0 !== f1 ? 1.4 : .25; if (fly) fly.dead = true;
+    fly = anim(ms, t => { const k = ease(t); cur.pos.lerpVectors(a.pos, b.pos, k); cur.pos.y += Math.sin(k * Math.PI) * lift; if (w) { wv = f0 + (f1 - f0) * k; made[w].set(wv); } cur.look.lerpVectors(a.look, b.look, k); cur.sx = a.sx + (b.sx - a.sx) * k; cur.sy = a.sy + (b.sy - a.sy) * k; }, () => { if (CH.g && !sky && view !== 'sky') CH.g.visible = false; });
   }
   function go(v, o = {}) {
-    if (!ready) return; const was = view, l0 = letter; view = v; if (o.inset) inset = o.inset; letter = o.letter ?? -1;
-    move(was === v && l0 === letter ? 600 : was === v ? 1300 : 1800);
+    if (!ready) return; const was = view, l0 = letter, s0 = stop, w0 = realm, id0 = CH.id; if (o.inset) inset = o.inset; letter = o.letter ?? -1;
+    const next = v === 'world' ? o.world : null, far = next !== w0 || (next && Math.abs((o.stop || 0) - s0) > 2);
+    const set = () => { view = v; stop = o.stop || 0; CH.id = v === 'sky' ? o.sky || '' : ''; CH.star = o.star ?? -1; if (v === 'sky') CH.g.visible = true; realm = next; if (next) enter(next); };
+    clearTimeout(go.w);
+    if (far) { // a different scene, or a long way off: go dark, move, and come back
+      const jump = () => { set(); if (fly) fly.dead = true; const b = target(); Object.assign(cur, { sx: b.sx, sy: b.sy }); cur.pos.copy(b.pos).addScaledVector(b.pos.clone().sub(b.look), .16); cur.look.copy(b.look); if (next) { wv = stop; made[next].set(wv); } need = true; ren.domElement.style.opacity = 1; move(1900); };
+      if (still || !go.once) { jump(); } else { ren.domElement.style.opacity = 0; go.w = setTimeout(jump, 480); } go.once = true; return;
+    }
+    go.once = true; ren.domElement.style.opacity = 1; set();
+    move(next ? (s0 === stop ? 600 : 2600) : was === v && l0 === letter && id0 === CH.id ? 600 : v === 'sky' || was === 'sky' ? 2300 : was === v ? 1300 : 1800);
   }
   function size() {
     if (!ren) return; W = innerWidth; H = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); ren.setSize(W, H, false); cam.aspect = W / H;
-    moon.position.set(W > H ? 32 : 12, W > H ? 21 : 9, -186); moon.scale.setScalar(W > H ? 2.05 : 1.5); world.glint.position.x = W > H ? 12 : 4; if (ready) { const b = target(); if (fly) fly.dead = true; Object.assign(cur, { sx: b.sx, sy: b.sy }); cur.pos.copy(b.pos); cur.look.copy(b.look); }
+    moon.position.set(W > H ? 32 : 12, W > H ? 21 : 9, -186); moon.scale.setScalar(W > H ? 2.05 : 1.5); world.glint.position.x = W > H ? 12 : 4; layChart(); if (ready) { const b = target(); if (fly) fly.dead = true; if (realm) { wv = stop; made[realm].set(wv); } Object.assign(cur, { sx: b.sx, sy: b.sy }); cur.pos.copy(b.pos); cur.look.copy(b.look); }
   }
   const ray = () => new T.Raycaster();
   function hit(x, y) {
-    if (!ready) return null; const r = ray(); r.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
+    if (!ready || realm || view === 'sky') return null; const r = ray(); r.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / H * 2), cam);
     for (const h of r.intersectObjects(Object.values(pick), true)) { let o = h.object, L; if (!o.visible) continue; let vis = true; for (let q = o; q; q = q.parent) if (!q.visible) vis = false; if (!vis) continue; while (o && !o.userData.id) { if (o.userData.letter !== undefined) L = o.userData.letter; o = o.parent; } if (o) return { id: o.userData.id, letter: L }; }
     return null;
   }
-  function anchor(id) { const p = id === 'book' ? [.32, 0, .62] : spots[id], h = id === 'book' ? 1.55 : heights[id], v = V(p[0], h + .12, p[2]).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }
+  function anchor(id) { if (id === 'sky') { const v = moon.position.clone().add(V(0, -12 * moon.scale.x, 0)).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; } const p = id === 'book' ? [.32, 0, .62] : spots[id], h = id === 'book' ? 1.55 : heights[id], v = V(p[0], h + .12, p[2]).project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }
 
   let onFrame = () => { };
   function frame(now) {
@@ -510,19 +556,22 @@ else if (view === 'box') { if (letter < 0) { t = V(-2.03, .1, .5); d = V(0, 1.15
   function draw(now) {
     const t = still ? 2 : now / 1000; uT.value = t;
     for (const a of anims) if (!a.dead) { const k = a.ms ? Math.min(1, (performance.now() - a.t0) / a.ms) : 1; if (k >= 1) finish(a); else a.fn(k); need = true; }
-    anims = anims.filter(a => !a.dead); ticks.forEach(f => f(t));
-    m2.x += (mouse.x - m2.x) * .05; m2.y += (mouse.y - m2.y) * .05; const k = still ? 0 : view === 'home' ? .55 : .22;
+    anims = anims.filter(a => !a.dead); if (!realm) ticks.forEach(f => f(t));
+    m2.x += (mouse.x - m2.x) * .05; m2.y += (mouse.y - m2.y) * .05; const k = still ? 0 : view === 'home' ? .55 : view === 'sky' ? 1.6 : .22;
     cam.position.set(cur.pos.x + m2.x * k, cur.pos.y - m2.y * k * .5, cur.pos.z); cam.lookAt(cur.look); cam.setViewOffset(W, H, cur.sx, cur.sy, W, H);
-    ren.shadowMap.needsUpdate = need; need = false; ren.render(scene, cam); onFrame();
+    if (realm) made[realm].tick(t, cam);
+    ren.shadowMap.needsUpdate = need; need = false; ren.render(realm ? made[realm].scene : scene, cam); onFrame();
   }
   function init(canvas, frameCb) {
     if (!T) return false;
     try { ren = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
     onFrame = frameCb; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false;
     scene = new T.Scene(); cam = new T.PerspectiveCamera(36, 1, .1, 400);
-    world(); desk(); objects(); letterbox(); bookObj(); size(); ready = true; size(); addEventListener('resize', size);
+    world(); desk(); objects(); letterbox(); bookObj(); chart(); size(); ready = true; size(); addEventListener('resize', size);
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / W * 2 - 1; mouse.y = e.clientY / H * 2 - 1; } });
     requestAnimationFrame(frame); return true;
   }
-  return { ink, hover(i) { if (lbox) lbox.over = i ?? -1; }, init, go, setSpread, hit, anchor, setInset(i) { inset = i; size(); }, get ok() { return ready; } };
+  // Where a star (or the foot of a constellation, for i < 0) is on the screen. off: it is outside the picture or behind the panel.
+  function star(id, i) { const v = starAt(id, i).project(cam), x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H; return { x, y, off: v.z > 1 || x < 4 || y < 4 || x > W - inset.right - 4 || y > H - inset.bottom - 4 }; }
+  return { star, pickStar(i) { CH.star = i ?? -1; }, ink, hover(i) { if (lbox) lbox.over = i ?? -1; }, init, go, setSpread, hit, anchor, setInset(i) { inset = i; size(); }, get ok() { return ready; } };
 })();

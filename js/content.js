@@ -135,7 +135,7 @@ window.SITE = {
     { id: 'letter-box', jp: 'だから僕は音楽を辞めた', en: 'That’s Why I Gave Up on Music', kind: 'Album', date: '10 April 2019', video: 'JFFedRQpqg8', to: 'box',
       about: 'Amy’s letters to Elma. The first edition was packed as a wooden box of letters, lyrics and photographs of the towns he passed through.' },
     { id: 'elma-diary', jp: 'エルマ', en: 'Elma', kind: 'Album', date: '28 August 2019', video: 'I0KPgxLcGnk',
-      about: 'Elma’s diary and pen. The first edition included the diary she keeps while following Amy’s route.' },
+      to: 'elma', about: 'Elma’s diary and pen. The first edition included the diary she keeps while following Amy’s route.' },
     { id: 'cassette', jp: '盗作', en: 'Plagiarism', kind: 'Album', date: '29 July 2020', video: '8Zf66WSPU9E',
       about: 'A story about a man who steals music. The first edition came with a novel and a cassette of a boy playing the Moonlight Sonata.' },
     { id: 'cherry-branch', jp: '創作', en: 'Creation', kind: 'EP', date: '27 January 2021', video: 'GXf33fyxr1M',
@@ -143,6 +143,8 @@ window.SITE = {
     { id: 'magic-lantern', jp: '幻燈', en: 'Magic Lantern', kind: 'Music art book', date: '5 April 2023', video: 'cEeTW4C2GA0', to: 'book',
       about: 'A 幻燈 is a magic lantern, an early slide projector. The album came out as a book of paintings by Katō Ryū, and until March 2026 you heard it by pointing a phone at the pages. The lantern here is the copper one from the painting on its cover, and it lights the picture book.' },
     { id: 'second-person', jp: '二人称', en: 'Second Person', kind: 'Album', date: '4 March 2026', video: 'JgKtNEUl3-Q',
-      about: 'A bundle of envelopes. The album’s companion novel is told through letters, and arrives as 32 envelopes for you to open yourself.' }
+      about: 'A bundle of envelopes. The album’s companion novel is told through letters, and arrives as 32 envelopes for you to open yourself.' },
+    { id: 'radio', jp: 'ラジオ', en: 'Outside the albums', loose: true, to: 'radio',
+      about: 'An old radio for everything that is not on a Yorushika album: the covers they made for other artists’ tribute albums, and the songs suis has sung with other people.' }
   ]
 };

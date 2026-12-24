@@ -104,3 +104,45 @@ body.flat.away header,body.flat header{display:none}
 #panel li summary{font-size:15px}
 #panel li blockquote{margin-top:8px}
 #panel li .note a{display:inline;padding:0;border:0;text-decoration:underline}
+
+/* The sky */
+#scene{transition:opacity .45s}
+.back.in{position:static;margin:0 8px 8px 0}
+#stars a{position:fixed;left:0;top:0;display:grid;place-items:center;width:44px;height:44px;margin:-22px;text-decoration:none;text-shadow:0 0 6px var(--night),0 0 3px var(--night)}
+#stars a.off{visibility:hidden}
+#stars span{position:absolute;width:max-content;font:500 13px/1.3 "Shippori Mincho","Yu Mincho",serif;pointer-events:none}
+#stars.all span{position:static;max-width:15em;font-size:clamp(14px,1.35vw,19px);text-align:center;pointer-events:auto;cursor:pointer}
+#stars.all a{width:clamp(130px,17vw,230px);height:52px;margin:-26px calc(clamp(130px,17vw,230px)/-2)}
+#stars.near span{left:33px;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.82}
+#stars.near .left span{left:auto;right:33px}
+#stars.near .up span{left:50%;translate:-50% 0;bottom:33px}
+#stars.near .down span{left:50%;translate:-50% 0;top:33px}
+#stars.near .up.far span{bottom:49px}
+#stars.near .down.far span{top:49px}
+#stars.near .full span{color:#ffd9f0}
+#stars a:hover span,#stars a:focus-visible span,#stars a.on span{color:var(--orchid);opacity:1}
+#stars.near a:hover,#stars.near a.on{z-index:1}
+#stars.near a.on span,#stars.near a:hover span{max-width:none;background:var(--night);padding:2px 9px;border-radius:7px}
+#skynote{position:fixed;z-index:2;left:max(24px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:none;align-items:center;gap:14px;margin:0;font-size:14px}
+#skynote .back.in{margin:0;background:var(--night)}
+body.sky #skynote{display:flex}
+.flat #stars,.flat #skynote{display:none!important}
+body.sky header,body.sky #pins,body.sky #start{opacity:0;visibility:hidden}
+body.sky #music{top:max(20px,env(safe-area-inset-top))}
+iframe.apple{aspect-ratio:auto;height:175px;border-radius:12px;background:none}
+#panel .songs b::before{content:"";display:inline-block;width:7px;height:7px;margin:0 11px 3px 1px;border-radius:50%;background:var(--soft);opacity:.7}
+#panel .songs .full b::before{background:var(--orchid);opacity:1;box-shadow:0 0 0 3px rgb(229 155 208/.25)}
+#panel .go{display:flex;flex-wrap:wrap}
+@media(max-width:759px){
+  #stars.near span{opacity:0}
+  #stars.near a.on span{opacity:1}
+  #stars.near a{width:30px;height:30px;margin:-15px}
+  #stars.near span{left:26px}
+  #stars.near .left span{right:26px}
+  #stars.near .up span{bottom:25px}
+  #stars.near .down span{top:25px}
+  #stars.all span{font-size:clamp(11.5px,3.3vw,14px);max-width:none}
+  #stars.all a{width:44vw;margin:-26px -22vw}
+  #skynote{left:16px;right:16px;font-size:13px;gap:10px}
+  #skynote .back{flex:none;white-space:nowrap}
+}
